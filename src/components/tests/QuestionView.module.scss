@@ -1,0 +1,110 @@
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-4;
+  padding: $space-5 $space-4;
+  border: 1px solid $c-border;
+  border-radius: $radius-md;
+  background-color: $c-surface;
+  text-align: center;
+}
+
+.prompt {
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+// Self-assessed questions take no typed answer, so they get their own colour
+// to make that obvious before the person reaches for the keyboard.
+.selfAssessed {
+  border-color: $c-border-accent;
+  background-color: $c-surface-accent;
+
+  .prompt {
+    font-weight: 600;
+    color: $c-accent;
+  }
+
+  // Keep the revealed answer readable against the tinted card.
+  .result {
+    background-color: $c-surface;
+    border: 1px solid $c-border-accent;
+  }
+}
+
+.flag {
+  // flagsapi serves 64 px at most, so a larger quiz flag is slightly soft.
+  width: clamp(6rem, 22vw, 9rem);
+  height: auto;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-surface-alt;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+  width: 100%;
+}
+
+.input {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+  min-height: $touch-target;
+  padding: 0 $space-3;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-bg;
+  color: $c-text;
+  font-size: $text-base;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  width: 100%;
+  padding: $space-3;
+  border-radius: $radius-sm;
+  background-color: $c-surface-alt;
+}
+
+.verdict {
+  font-weight: 600;
+}
+
+.verdictCorrect {
+  color: #2f855a;
+}
+
+.verdictIncorrect {
+  color: #d64545;
+}
+
+.given {
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+.answerLabel {
+  font-size: $text-xs;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $c-text-subtle;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+}
+
+.hint {
+  font-size: $text-xs;
+  color: $c-text-subtle;
+}

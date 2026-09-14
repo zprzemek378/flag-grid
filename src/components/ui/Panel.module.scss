@@ -1,0 +1,55 @@
+.panel {
+  @include card;
+
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $c-border;
+}
+
+.disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: $radius-sm;
+  background-color: transparent;
+  color: $c-text-muted;
+  font-size: $text-sm;
+  line-height: 1;
+
+  &:hover {
+    background-color: $c-surface-alt;
+    color: $c-text;
+  }
+}
+
+.title {
+  margin-right: auto;
+  font-size: $text-lg;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.body {
+  padding: $space-3;
+}

@@ -1,0 +1,56 @@
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.sectionTitle {
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.checkboxes {
+  display: flex;
+  flex-direction: column;
+}
+
+.hint {
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+.kindDescription {
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+}
+
+.summaryText {
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+}
+
+.warning {
+  font-size: $text-sm;
+  color: #d64545;
+}
