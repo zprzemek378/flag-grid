@@ -1,0 +1,89 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.title {
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+}
+
+.intro {
+  max-width: 65ch;
+  color: $c-text-muted;
+}
+
+.summary {
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-4;
+}
+
+@include up($bp-lg) {
+  .panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tables {
+  display: flex;
+  flex-direction: column;
+  gap: $space-7;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $space-2 $space-3;
+}
+
+.sectionTitle {
+  font-size: $text-xl;
+}
+
+.sectionCount {
+  font-size: $text-sm;
+  color: $c-text-subtle;
+}
+
+.sectionDescription {
+  max-width: 70ch;
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+.cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  justify-content: center;
+}
+
+.empty {
+  display: block;
+  color: $c-text-subtle;
+  text-align: center;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  padding: $space-3;
+  border: 1px solid $c-border;
+  border-radius: $radius-md;
+  background-color: $c-surface;
+}

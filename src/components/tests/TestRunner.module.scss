@@ -1,0 +1,71 @@
+.runner {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+}
+
+.round {
+  margin-right: auto;
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+}
+
+.correct {
+  color: #2f855a;
+}
+
+.incorrect {
+  color: #d64545;
+}
+
+.finished {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-6 $space-4;
+  border: 1px solid $c-border;
+  border-radius: $radius-md;
+  background-color: $c-surface;
+  text-align: center;
+}
+
+.finishedTitle {
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+}
+
+.finishedSummary {
+  max-width: 40ch;
+  color: $c-text-muted;
+}
+
+.mistakes {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  width: 100%;
+  text-align: left;
+}
+
+.mistakesTitle {
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+}

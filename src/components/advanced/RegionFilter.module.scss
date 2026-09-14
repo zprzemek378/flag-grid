@@ -1,0 +1,86 @@
+.tree {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-2;
+}
+
+@include up($bp-sm) {
+  .tree {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include up($bp-lg) {
+  .tree {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@include up($bp-xl) {
+  .tree {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.group {
+  min-width: 0;
+  padding: $space-2;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-bg;
+  // A continent with every subregion open can get tall; keep the columns even.
+  align-self: start;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  min-width: 0;
+}
+
+.checkbox {
+  flex: 1;
+  min-width: 0;
+}
+
+.disclosure {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: none;
+  border-radius: $radius-sm;
+  background-color: transparent;
+  color: $c-text-subtle;
+  font-size: $text-xs;
+  line-height: 1;
+
+  &:hover {
+    background-color: $c-surface-alt;
+    color: $c-text;
+  }
+}
+
+.disclosurePlaceholder {
+  flex-shrink: 0;
+  width: 1.25rem;
+}
+
+.children {
+  display: flex;
+  flex-direction: column;
+  padding-left: $space-3;
+  border-left: 1px solid $c-border;
+  margin-left: $space-3;
+}
+
+.count {
+  margin-left: $space-2;
+  color: $c-text-subtle;
+  font-size: $text-xs;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,42 @@
+.names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.primary {
+  font-weight: 600;
+  color: $c-text;
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  color: $c-text-muted;
+  overflow-wrap: anywhere;
+}
+
+.md {
+  .primary {
+    font-size: $text-base;
+  }
+
+  .secondary {
+    font-size: $text-sm;
+  }
+}
+
+.lg {
+  .primary {
+    font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem);
+    line-height: 1.15;
+  }
+
+  .secondary {
+    font-size: $text-lg;
+  }
+}
+
+.centered {
+  align-items: center;
+  text-align: center;
+}

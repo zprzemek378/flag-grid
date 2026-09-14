@@ -1,0 +1,93 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-1;
+  width: 5.75rem;
+  padding: $space-1;
+  border-radius: $radius-sm;
+  text-align: center;
+}
+
+.flag {
+  width: 3.5rem;
+  height: auto;
+  border: 1px solid $c-border;
+  border-radius: 2px;
+  background-color: $c-surface-alt;
+}
+
+.flagInteractive {
+  cursor: help;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.name {
+  font-size: $text-xs;
+  font-weight: 600;
+  line-height: 1.25;
+  color: $c-text;
+  overflow-wrap: anywhere;
+}
+
+.secondaryName {
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  color: $c-text-muted;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  color: $c-text-subtle;
+  overflow-wrap: anywhere;
+}
+
+// Rendered into <body>, so it is never clipped by the table's scroll container.
+.tooltip {
+  position: fixed;
+  z-index: 100;
+  max-width: 18rem;
+  padding: $space-3 $space-4;
+  border: 1px solid $c-border-strong;
+  border-radius: $radius-sm;
+  background-color: $c-surface;
+  box-shadow: 0 8px 24px $c-shadow;
+  font-size: $text-xs;
+  line-height: 1.4;
+  text-align: left;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - #{$space-2}));
+}
+
+.tooltipRow {
+  display: flex;
+  gap: $space-2;
+}
+
+.tooltipLabel {
+  flex-shrink: 0;
+  color: $c-text-subtle;
+}
+
+.tooltipValue {
+  color: $c-text;
+  overflow-wrap: anywhere;
+}
+
+@include up($bp-md) {
+  .card {
+    width: 6.25rem;
+  }
+
+  .flag {
+    width: 4rem;
+  }
+}

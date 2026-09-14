@@ -1,0 +1,111 @@
+.manager {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding-bottom: $space-3;
+  margin-bottom: $space-3;
+  border-bottom: 1px solid $c-border;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+}
+
+.input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  max-width: 18rem;
+  min-height: 2rem;
+  padding: 0 $space-3;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-bg;
+  font-size: $text-sm;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.preset {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 2px 2px 2px $space-1;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-bg;
+}
+
+.applyButton {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 1.75rem;
+  padding: 0 $space-2;
+  border: none;
+  border-radius: $radius-sm;
+  background-color: transparent;
+  color: $c-text;
+  font-size: $text-sm;
+  font-weight: 500;
+
+  &:hover {
+    background-color: $c-surface-alt;
+  }
+}
+
+.presetCount {
+  color: $c-text-subtle;
+  font-size: $text-xs;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  font-size: $text-sm;
+  color: $c-text-subtle;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 12rem;
+  padding: $space-3;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-bg;
+  color: $c-text;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: $text-xs;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.status {
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+.error {
+  color: #d64545;
+}
+
+.modalActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}

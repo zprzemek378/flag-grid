@@ -1,0 +1,71 @@
+.scroller {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid $c-border;
+  border-radius: $radius-md;
+  background-color: $c-surface;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+}
+
+.caption {
+  padding: $space-3 $space-4;
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text-muted;
+  text-align: left;
+  caption-side: top;
+}
+
+.corner {
+  background-color: $c-surface-alt;
+}
+
+.columnHeader,
+.rowHeader,
+.cell,
+.corner {
+  padding: $space-2;
+  border: 1px solid $c-border;
+  vertical-align: top;
+}
+
+.columnHeader {
+  background-color: $c-surface-alt;
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rowHeader {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 8.5rem;
+  background-color: $c-surface-alt;
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $c-text;
+  text-align: right;
+}
+
+.cell {
+  min-width: 8rem;
+}
+
+@include up($bp-md) {
+  .table {
+    min-width: 0;
+  }
+
+  .rowHeader {
+    width: 10.5rem;
+  }
+}
