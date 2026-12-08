@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { copyFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -44,5 +45,14 @@ export default defineConfig({
         additionalData: "@use 'core' as *;\n",
       },
     },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
+    // Components are tested by role and text, never by class name, so the
+    // stylesheets are not compiled.
+    css: false,
+    restoreMocks: true,
   },
 })
