@@ -6,6 +6,7 @@ import { Panel } from '@/components/ui/Panel'
 import { ButtonVariant } from '@/components/ui/buttonVariant'
 import { QUESTION_TYPES, TEST_KINDS, TestKind, type QuestionType } from '@/constants/tests'
 import { ALL_COUNTRY_CODES } from '@/constants/selectionTree'
+import { describeRunSource, splitPresets } from '@/helpers/reviewPreset'
 import { usePersistentSet } from '@/hooks/usePersistentSet'
 import { usePresets } from '@/hooks/usePresets'
 import { useLanguage } from '@/i18n/useLanguage'
@@ -18,13 +19,15 @@ const CURRENT_SELECTION_ID = 'current-selection'
 const ALL_QUESTION_TYPE_IDS = QUESTION_TYPES.map((type) => type.id)
 
 type TestSetupProps = {
-  onStart: (countryCodes: string[], types: QuestionType[]) => void
+  /** `source` names what the countries came from, for the review preset. */
+  onStart: (countryCodes: string[], types: QuestionType[], source: string) => void
 }
 
 /** Picks the country set and the question types, then starts a run. */
 export function TestSetup({ onStart }: TestSetupProps) {
-  const { t, localize } = useLanguage()
+  const { t, localize, language } = useLanguage()
   const { presets } = usePresets()
+  const groups = useMemo(() => splitPresets(presets), [presets])
 
   // Read-only view of what the Flags tab currently has selected.
   const [selectedCountries] = usePersistentSet(
@@ -43,13 +46,15 @@ export function TestSetup({ onStart }: TestSetupProps) {
 
   const kind = TEST_KINDS.find((item) => item.id === kindId) ?? TEST_KINDS[0]
 
-  const countryCodes = useMemo(() => {
-    if (sourceId === CURRENT_SELECTION_ID) {
-      return [...selectedCountries]
-    }
+  const sourcePreset =
+    sourceId === CURRENT_SELECTION_ID
+      ? null
+      : (presets.find((preset) => preset.id === sourceId) ?? null)
 
-    return presets.find((preset) => preset.id === sourceId)?.countries ?? []
-  }, [sourceId, selectedCountries, presets])
+  const countryCodes = useMemo(
+    () => (sourcePreset ? sourcePreset.countries : [...selectedCountries]),
+    [sourcePreset, selectedCountries],
+  )
 
   const selectedTypes = kind.questionTypes.filter((type) => types.has(type))
   const questionCount = countryCodes.length * selectedTypes.length
@@ -81,7 +86,7 @@ export function TestSetup({ onStart }: TestSetupProps) {
             >
               {t('tests.setup.currentSelection')} ({selectedCountries.size})
             </Button>
-            {presets.map((preset) => (
+            {groups.own.map((preset) => (
               <Button
                 key={preset.id}
                 small
@@ -93,6 +98,24 @@ export function TestSetup({ onStart }: TestSetupProps) {
               </Button>
             ))}
           </div>
+          {groups.review.length > 0 ? (
+            <div className={styles.reviewGroup}>
+              <span className={styles.groupTitle}>{t('presets.reviewGroup')}</span>
+              <div className={styles.options}>
+                {groups.review.map((preset) => (
+                  <Button
+                    key={preset.id}
+                    small
+                    variant={ButtonVariant.Ghost}
+                    active={sourceId === preset.id}
+                    onClick={() => setSourceId(preset.id)}
+                  >
+                    {preset.name} ({preset.countries.length})
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           {presets.length === 0 ? (
             <p className={styles.hint}>{t('tests.setup.noPresets')}</p>
           ) : null}
@@ -149,7 +172,9 @@ export function TestSetup({ onStart }: TestSetupProps) {
           <Button
             variant={ButtonVariant.Primary}
             disabled={!canStart}
-            onClick={() => onStart(countryCodes, selectedTypes)}
+            onClick={() =>
+              onStart(countryCodes, selectedTypes, describeRunSource(sourcePreset, language))
+            }
           >
             {t('tests.setup.start')}
           </Button>

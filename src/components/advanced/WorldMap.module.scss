@@ -1,0 +1,119 @@
+$map-correct: #2f855a;
+$map-wrong: #d64545;
+
+.frame {
+  position: relative;
+  width: 100%;
+  // Whatever the screen has left below the question header, so the map and
+  // the button under it fit without scrolling. vh, not dvh: the mobile address
+  // bar showing and hiding must not resize the map in the middle of a gesture.
+  height: max(16rem, calc(100vh - 30rem));
+  overflow: hidden;
+  border: 1px solid $c-border;
+  border-radius: $radius-md;
+  background-color: color-mix(in srgb, $c-accent 10%, $c-bg);
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+  font-size: $text-sm;
+  color: $c-text-muted;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  // Panning and pinching belong to the map, not to the page.
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.country,
+.territory {
+  stroke: $c-border-strong;
+  stroke-width: 0.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.country {
+  fill: $c-surface;
+}
+
+// Land the app does not ask about (Greenland, Western Sahara…).
+.territory {
+  fill: $c-surface-alt;
+  pointer-events: none;
+}
+
+.marker {
+  fill: $c-surface;
+  stroke: $c-text-subtle;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.markerHit {
+  fill: transparent;
+}
+
+.country,
+.marker {
+  &[data-mark='target'],
+  &[data-mark='selected'] {
+    fill: $c-accent;
+    stroke: $c-accent-hover;
+  }
+
+  &[data-mark='correct'] {
+    fill: $map-correct;
+    stroke: $map-correct;
+  }
+
+  &[data-mark='wrong'] {
+    fill: $map-wrong;
+    stroke: $map-wrong;
+  }
+}
+
+.country[data-mark] {
+  stroke-width: 1px;
+}
+
+.interactive {
+  .country,
+  .markerHit {
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .country:not([data-mark]):hover {
+      fill: $c-surface-accent;
+    }
+  }
+}
+
+.controls {
+  position: absolute;
+  top: $space-3;
+  right: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+
+  button {
+    font-size: $text-lg;
+    box-shadow: 0 1px 3px $c-shadow;
+  }
+}

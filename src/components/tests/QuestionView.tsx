@@ -1,26 +1,39 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { MultilingualName } from '@/components/advanced/MultilingualName'
+import { WorldMap } from '@/components/advanced/WorldMap'
 import { Button } from '@/components/ui/Button'
 import { ButtonGroup } from '@/components/ui/ButtonGroup'
 import { ButtonVariant } from '@/components/ui/buttonVariant'
 import { FlagSize } from '@/constants/flags'
-import { QuestionType, getQuestionTypeDefinition } from '@/constants/tests'
-import { getCapitalAnswers, getCountryAnswers, isAnswerCorrect } from '@/helpers/answers'
+import { AnswerMode, QuestionType, getQuestionTypeDefinition } from '@/constants/tests'
+import type { CountryInfo } from '@/constants/countries'
+import {
+  findCountryByCapital,
+  findCountryByName,
+  getCapitalAnswers,
+  getCountryAnswers,
+  isAnswerCorrect,
+} from '@/helpers/answers'
 import { getFlagUrl } from '@/helpers/flagUrl'
+import { MapMark } from '@/helpers/mapView'
+import { useMapFitHeight } from '@/hooks/useMapFitHeight'
 import type { Question } from '@/helpers/testSession'
 import { useLanguage } from '@/i18n/useLanguage'
 
+import { MapPickAnswer } from './MapPickAnswer'
 import styles from './QuestionView.module.scss'
 
 type QuestionViewProps = {
   question: Question
+  /** Codes of every country in the run; map questions start framed on them. */
+  runCountryCodes: readonly string[]
   /** Called when the person moves on; `correct` is what gets recorded. */
   onAnswer: (correct: boolean) => void
 }
 
 /** Asks a single question and reports whether it was answered correctly. */
-export function QuestionView({ question, onAnswer }: QuestionViewProps) {
+export function QuestionView({ question, runCountryCodes, onAnswer }: QuestionViewProps) {
   const { t, localize } = useLanguage()
   const [input, setInput] = useState('')
   const [verdict, setVerdict] = useState<boolean | null>(null)
@@ -34,20 +47,105 @@ export function QuestionView({ question, onAnswer }: QuestionViewProps) {
 
   const showsFlagAsQuestion = question.type === QuestionType.CountryFromFlag
   const showsCapitalAsQuestion = question.type === QuestionType.CountryFromCapital
+  const showsMapAsQuestion = question.type === QuestionType.CountryFromMap
   const showsCountryAsQuestion =
     question.type === QuestionType.CapitalFromCountry ||
-    question.type === QuestionType.FlagFromCountry
+    question.type === QuestionType.FlagFromCountry ||
+    question.type === QuestionType.MapFromCountry
+
+  const selfAssessed = definition.answerMode === AnswerMode.SelfAssessed
+
+  // Map questions fill the screen; the map gives up height as content appears below it.
+  const cardRef = useRef<HTMLDivElement>(null)
+  const mapHeight = useMapFitHeight(
+    cardRef,
+    showsMapAsQuestion || definition.answerMode === AnswerMode.MapPick,
+  )
+
+  // A wrong answer that still names a real country (or capital) answers some
+  // other question; that question is shown next to the correct answer.
+  const answeredFor = useMemo<CountryInfo | null>(() => {
+    if (verdict !== false) {
+      return null
+    }
+
+    const match = asksForCapital ? findCountryByCapital(input) : findCountryByName(input)
+
+    return match && match.code !== country.code ? match : null
+  }, [verdict, input, asksForCapital, country.code])
+
+  // Stable references, so the map does not reframe on every keystroke. Once
+  // checked, the answer turns green and a named country red.
+  const mapMarks = useMemo(() => {
+    if (verdict === null) {
+      return { [country.code]: MapMark.Target }
+    }
+
+    return answeredFor
+      ? { [answeredFor.code]: MapMark.Wrong, [country.code]: MapMark.Correct }
+      : { [country.code]: MapMark.Correct }
+  }, [verdict, answeredFor, country.code])
+  const mapFrame = useMemo(
+    () => (answeredFor ? [country.code, answeredFor.code] : [country.code]),
+    [country.code, answeredFor],
+  )
 
   const submit = () => {
     setVerdict(isAnswerCorrect(input, accepted))
   }
 
+  const renderFlag = (item: CountryInfo): ReactNode => (
+    <img
+      className={styles.pairFlag}
+      src={getFlagUrl(item.code, undefined, FlagSize.Xl)}
+      alt={localize(item.name)}
+    />
+  )
+
+  const renderCountry = (item: CountryInfo): ReactNode => (
+    <MultilingualName localized={item.name} native={item.nativeName} centered />
+  )
+
+  const renderCapital = (item: CountryInfo): ReactNode => (
+    <MultilingualName localized={item.capital} native={item.nativeCapital} centered />
+  )
+
+  /** The question the wrong answer would have been right for, as prompt → answer. */
+  const renderAnsweredFor = (item: CountryInfo): ReactNode => {
+    const pair = (prompt: ReactNode, answer: ReactNode) => (
+      <div className={styles.pair}>
+        {prompt}
+        <span className={styles.pairArrow} aria-hidden="true">
+          →
+        </span>
+        {answer}
+      </div>
+    )
+
+    switch (question.type) {
+      case QuestionType.CountryFromFlag:
+        return pair(renderFlag(item), renderCountry(item))
+      case QuestionType.CountryFromCapital:
+        return pair(renderCapital(item), renderCountry(item))
+      case QuestionType.CapitalFromCountry:
+        return pair(renderCountry(item), renderCapital(item))
+      case QuestionType.CountryFromMap:
+        return (
+          <>
+            {renderCountry(item)}
+            <span className={styles.hint}>{t('tests.answerFitsMapLegend')}</span>
+          </>
+        )
+      default:
+        return null
+    }
+  }
+
   return (
     <div
+      ref={cardRef}
       className={
-        definition.selfAssessed
-          ? `${styles.question} ${styles.selfAssessed}`
-          : styles.question
+        selfAssessed ? `${styles.question} ${styles.selfAssessed}` : styles.question
       }
     >
       <p className={styles.prompt}>{localize(definition.prompt)}</p>
@@ -57,6 +155,15 @@ export function QuestionView({ question, onAnswer }: QuestionViewProps) {
           className={styles.flag}
           src={getFlagUrl(country.code, undefined, FlagSize.Xl)}
           alt={localize(definition.prompt)}
+        />
+      ) : null}
+
+      {showsMapAsQuestion ? (
+        <WorldMap
+          marks={mapMarks}
+          frame={mapFrame}
+          label={localize(definition.prompt)}
+          height={mapHeight}
         />
       ) : null}
 
@@ -78,7 +185,14 @@ export function QuestionView({ question, onAnswer }: QuestionViewProps) {
         />
       ) : null}
 
-      {definition.selfAssessed ? (
+      {definition.answerMode === AnswerMode.MapPick ? (
+        <MapPickAnswer
+          country={country}
+          frame={runCountryCodes}
+          mapHeight={mapHeight}
+          onAnswer={onAnswer}
+        />
+      ) : selfAssessed ? (
         <>
           {revealed ? (
             <div className={styles.result}>
@@ -173,6 +287,12 @@ export function QuestionView({ question, onAnswer }: QuestionViewProps) {
                     centered
                   />
                 )}
+                {answeredFor ? (
+                  <>
+                    <span className={styles.answerLabel}>{t('tests.answerFits')}</span>
+                    {renderAnsweredFor(answeredFor)}
+                  </>
+                ) : null}
               </div>
               <div className={styles.actions}>
                 <Button

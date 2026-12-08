@@ -60,7 +60,10 @@ export function setNodeSelection(
   return next
 }
 
-/** Checkbox click: a checked or partially checked node becomes unchecked. */
+/**
+ * Checkbox click: a checked node becomes unchecked; an unchecked or partially
+ * checked one becomes fully checked, as a native indeterminate checkbox does.
+ */
 export function toggleNodeSelection(
   node: SelectionNode,
   selected: ReadonlySet<string>,

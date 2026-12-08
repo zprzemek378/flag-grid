@@ -137,9 +137,8 @@
 }
 
 .content {
+  // No width cap: every page uses the whole screen next to the sidebar.
   width: 100%;
-  max-width: $content-max;
-  margin-inline: auto;
 }
 
 // On phones the sidebar is a top bar, so collapsing hides everything except

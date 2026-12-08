@@ -69,3 +69,14 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.shape {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.shapeLabel {
+  font-size: $text-xs;
+  color: $c-text-subtle;
+}

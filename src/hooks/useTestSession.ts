@@ -34,6 +34,11 @@ export type TestSession = {
   /** Questions missed at least once, most-missed first. */
   mistakes: TestMistake[]
   finished: boolean
+  /**
+   * True when the current question is the only one left: answering it
+   * correctly ends the session.
+   */
+  isLastQuestion: boolean
   /** Records the answer and moves to the next question. */
   answer: (correct: boolean) => void
   restart: () => void
@@ -137,6 +142,7 @@ export function useTestSession(
     incorrectCount: state.incorrectCount,
     mistakes,
     finished: state.queue.length === 0 && state.pending.length === 0,
+    isLastQuestion: state.queue.length === 1 && state.pending.length === 0,
     answer,
     restart,
   }
