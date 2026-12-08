@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { Country, getCountry } from '@/constants/countries'
-import { CountryField } from '@/constants/display'
+import { CountryField, DEFAULT_HOVER_FIELDS } from '@/constants/display'
 import { FlagSize, FlagStyle } from '@/constants/flags'
 import { Language } from '@/i18n/language'
 import { renderWithProviders } from '@/test/render'
@@ -100,4 +100,33 @@ describe('CountryCard', () => {
 
     expect(screen.queryByRole('tooltip')).toBeNull()
   })
+
+  it('labels the driving side and colonial past on the card, but not the capital', () => {
+    renderWithProviders(
+      <CountryCard
+        country={getCountry(Country.Angola)}
+        visibleFields={
+          new Set([CountryField.Capital, CountryField.DrivingSide, CountryField.ColonialPast])
+        }
+      />,
+    )
+
+    expect(screen.getByText('Luanda')).toBeInTheDocument()
+    expect(screen.getByText('Ruch: prawostronny')).toBeInTheDocument()
+    expect(screen.getByText('Kolonia: Portugalia')).toBeInTheDocument()
+  })
+
+  it('shows the new fields in the default tooltip', () => {
+    renderWithProviders(
+      <CountryCard country={getCountry(Country.Japan)} hoverFields={new Set(DEFAULT_HOVER_FIELDS)} />,
+    )
+
+    fireEvent.mouseEnter(screen.getByRole('img'))
+
+    const tooltip = screen.getByRole('tooltip')
+
+    expect(tooltip).toHaveTextContent('Strona ruchu:lewostronny')
+    expect(tooltip).toHaveTextContent('Przeszłość kolonialna:brak')
+  })
 })
+

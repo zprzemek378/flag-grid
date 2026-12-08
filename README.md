@@ -79,7 +79,21 @@ Every country in `src/constants/countries.ts` belongs to exactly one subregion o
 tree in `src/constants/regions.ts` (World → continent → subregion). Countries are
 identified by `Country`, whose values are English country names. Flags are fetched from
 `https://flagsapi.com/:code/:style/:size.png`; the style and size options live in
-`src/constants/flags.ts`.
+`src/constants/flags.ts`. The API has no Kosovo and serves outdated flags for Syria and
+Mauritania, so those three are bundled as SVGs in `src/assets/flags/` (see
+`LOCAL_FLAGS` in `src/helpers/flagUrl.ts`), drawn in the API's geometry: a 3:2 flag
+inside a transparent square.
+
+Besides names, capitals and the subregion, each country has:
+
+- `officialLanguages` and `otherLanguages` — the latter are widely spoken without being
+  official nationwide: recognised regional or minority languages, lingua francas and
+  large communities (`src/constants/languages.ts`)
+- `drivingSide` — left or right (`src/constants/drivingSide.ts`)
+- `colonialPowers` — oldest first, empty for a country never colonised. The scope is the
+  classic empires: colonies, protectorates and mandates of the powers in
+  `src/constants/colonialPowers.ts`; land empires (Ottoman, Russian, Austro-Hungarian,
+  Soviet) and wartime occupations are left out
 
 Each country also carries a `flag: FlagProfile` describing how the flag looks:
 
@@ -150,10 +164,20 @@ Two rules worth knowing when adding data:
 The Tests tab runs a quiz over a chosen set of countries. `src/constants/tests.ts` holds
 the extension point: a **test kind** lists the **question types** it may draw from, so a
 new kind is one entry in `TEST_KINDS` and nothing else. The only kind so far is Daily,
-which offers six question types — country from flag, country from capital, capital from
-country, flag from country, country from map (a highlighted country, name typed) and
-find the country on the map (a name, the country picked on the map). Each type declares
-its `answerMode`: typed, self-assessed or map pick.
+which offers nine question types — country from flag, country from capital, capital from
+country, flag from country, country from map (a highlighted country, name typed), find
+the country on the map (a name, the country picked on the map), driving side, official
+language and colonial past. Each type declares its `answerMode`: typed, self-assessed,
+map pick or choice.
+
+Choice questions are answered with buttons, by click or with the arrow keys and Enter
+(`src/helpers/choiceQuestions.ts` builds the options):
+
+- driving side — always left and right
+- official language — one official language and three that are not spoken in the country
+  at all, taken from the same subregion first, then the continent
+- colonial past — one power that ruled the country (or none), two that did not, and
+  "never a colony", which is always last
 
 A run asks one question per country per selected type, in random order
 (`src/helpers/testSession.ts`). Typed answers are accepted in any of the three languages

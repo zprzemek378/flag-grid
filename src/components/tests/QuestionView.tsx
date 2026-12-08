@@ -21,6 +21,7 @@ import { useMapFitHeight } from '@/hooks/useMapFitHeight'
 import type { Question } from '@/helpers/testSession'
 import { useLanguage } from '@/i18n/useLanguage'
 
+import { ChoiceAnswer } from './ChoiceAnswer'
 import { MapPickAnswer } from './MapPickAnswer'
 import styles from './QuestionView.module.scss'
 
@@ -51,7 +52,8 @@ export function QuestionView({ question, runCountryCodes, onAnswer }: QuestionVi
   const showsCountryAsQuestion =
     question.type === QuestionType.CapitalFromCountry ||
     question.type === QuestionType.FlagFromCountry ||
-    question.type === QuestionType.MapFromCountry
+    question.type === QuestionType.MapFromCountry ||
+    definition.answerMode === AnswerMode.Choice
 
   const selfAssessed = definition.answerMode === AnswerMode.SelfAssessed
 
@@ -185,7 +187,9 @@ export function QuestionView({ question, runCountryCodes, onAnswer }: QuestionVi
         />
       ) : null}
 
-      {definition.answerMode === AnswerMode.MapPick ? (
+      {definition.answerMode === AnswerMode.Choice ? (
+        <ChoiceAnswer question={question} onAnswer={onAnswer} />
+      ) : definition.answerMode === AnswerMode.MapPick ? (
         <MapPickAnswer
           country={country}
           frame={runCountryCodes}

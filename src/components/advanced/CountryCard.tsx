@@ -77,7 +77,12 @@ export function CountryCard({
   }
 
   const details = DETAIL_FIELDS.filter((field) => visibleFields.has(field))
-    .map((field) => getCountryFieldValue(country, field, language))
+    .map((field) => {
+      const value = getCountryFieldValue(country, field, language)
+      const cardLabel = COUNTRY_FIELDS.find((item) => item.id === field)?.cardLabel
+
+      return value && cardLabel ? `${localize(cardLabel)}: ${value}` : value
+    })
     .filter(Boolean)
 
   const tooltipRows = COUNTRY_FIELDS.filter((field) => hoverFields.has(field.id))

@@ -66,4 +66,21 @@ describe('MistakeList', () => {
     expect(screen.getByRole('img', { name: 'Polska' })).toBeInTheDocument()
     expect(screen.getByText(tr('tests.mapPick.onMap'))).toBeInTheDocument()
   })
+
+  it('shows the facts asked about in button questions', () => {
+    renderWithProviders(
+      <MistakeList
+        mistakes={[
+          mistake(QuestionType.DrivingSideFromCountry),
+          mistake(QuestionType.LanguageFromCountry),
+          mistake(QuestionType.ColonialPowerFromCountry),
+        ]}
+      />,
+    )
+
+    expect(screen.getByText('prawostronny')).toBeInTheDocument()
+    expect(screen.getByText('polski')).toBeInTheDocument()
+    expect(screen.getByText(tr('tests.choice.neverColonised'))).toBeInTheDocument()
+  })
 })
+

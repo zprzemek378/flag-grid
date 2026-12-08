@@ -16,6 +16,9 @@ export const QuestionType = {
   FlagFromCountry: 'flag-from-country',
   CountryFromMap: 'country-from-map',
   MapFromCountry: 'map-from-country',
+  DrivingSideFromCountry: 'driving-side-from-country',
+  LanguageFromCountry: 'language-from-country',
+  ColonialPowerFromCountry: 'colonial-power-from-country',
 } as const
 
 export type QuestionType = (typeof QuestionType)[keyof typeof QuestionType]
@@ -28,6 +31,8 @@ export const AnswerMode = {
   SelfAssessed: 'self-assessed',
   /** The country is picked on the world map. */
   MapPick: 'map-pick',
+  /** One of a few buttons is picked (see helpers/choiceQuestions.ts). */
+  Choice: 'choice',
 } as const
 
 export type AnswerMode = (typeof AnswerMode)[keyof typeof AnswerMode]
@@ -86,6 +91,33 @@ export const QUESTION_TYPES: QuestionTypeDefinition[] = [
     prompt: { pl: 'Wskaż ten kraj na mapie.', en: 'Find this country on the map.' },
     answerMode: AnswerMode.MapPick,
   },
+  {
+    id: QuestionType.DrivingSideFromCountry,
+    name: { pl: 'Strona ruchu na podstawie kraju', en: 'Driving side from country' },
+    prompt: {
+      pl: 'Po której stronie drogi jeździ się w tym kraju?',
+      en: 'Which side of the road does this country drive on?',
+    },
+    answerMode: AnswerMode.Choice,
+  },
+  {
+    id: QuestionType.LanguageFromCountry,
+    name: { pl: 'Język urzędowy na podstawie kraju', en: 'Official language from country' },
+    prompt: {
+      pl: 'Który z tych języków jest urzędowy w tym kraju?',
+      en: 'Which of these languages is official in this country?',
+    },
+    answerMode: AnswerMode.Choice,
+  },
+  {
+    id: QuestionType.ColonialPowerFromCountry,
+    name: { pl: 'Przeszłość kolonialna kraju', en: 'Colonial past of a country' },
+    prompt: {
+      pl: 'Czyją kolonią był ten kraj?',
+      en: 'Whose colony was this country?',
+    },
+    answerMode: AnswerMode.Choice,
+  },
 ]
 
 export type TestKindDefinition = {
@@ -111,6 +143,9 @@ export const TEST_KINDS: TestKindDefinition[] = [
       QuestionType.FlagFromCountry,
       QuestionType.CountryFromMap,
       QuestionType.MapFromCountry,
+      QuestionType.DrivingSideFromCountry,
+      QuestionType.LanguageFromCountry,
+      QuestionType.ColonialPowerFromCountry,
     ],
   },
 ]

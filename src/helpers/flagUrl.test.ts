@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { FlagSize, FlagStyle } from '@/constants/flags'
 
-import { getFlagUrl } from './flagUrl'
+import { LOCAL_FLAGS, getFlagUrl } from './flagUrl'
 
 describe('getFlagUrl', () => {
   it('uses the flat style and the largest size by default', () => {
@@ -17,5 +17,18 @@ describe('getFlagUrl', () => {
     expect(getFlagUrl('DE', FlagStyle.Shiny, FlagSize.Sm)).toBe(
       'https://flagsapi.com/DE/shiny/24.png',
     )
+  })
+})
+
+describe('bundled flags', () => {
+  it.each(['XK', 'SY', 'MR'])('serves %s from the app, whatever the style or size', (code) => {
+    // A file URL, or a data: URI for files small enough to inline.
+    expect(LOCAL_FLAGS[code]).toMatch(/svg/)
+    expect(getFlagUrl(code)).toBe(LOCAL_FLAGS[code])
+    expect(getFlagUrl(code.toLowerCase(), FlagStyle.Shiny, FlagSize.Xs)).toBe(LOCAL_FLAGS[code])
+  })
+
+  it('bundles only those', () => {
+    expect(Object.keys(LOCAL_FLAGS).sort()).toEqual(['MR', 'SY', 'XK'])
   })
 })
