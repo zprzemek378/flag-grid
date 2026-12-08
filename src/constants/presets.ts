@@ -7,6 +7,19 @@ export type CountryPreset = {
   countries: string[]
   createdAt: string
   updatedAt: string
+  /**
+   * Present on presets the app saved by itself after a test: the countries
+   * missed in that run. Kept apart from the person's own presets in the UI.
+   */
+  review?: ReviewOrigin
+}
+
+export type ReviewOrigin = {
+  /**
+   * What the run that produced it was drawn from: a preset name or the
+   * "[current selection]" tag. A review of a review keeps the original source.
+   */
+  source: string
 }
 
 /** Identifies our own exports and lets future versions stay readable. */

@@ -1,0 +1,13 @@
+.shape {
+  display: block;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.outline {
+  fill: $c-accent;
+  stroke: $c-accent-hover;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}

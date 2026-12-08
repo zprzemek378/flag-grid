@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { CountryShape } from '@/components/advanced/CountryShape'
 import { MultilingualName } from '@/components/advanced/MultilingualName'
 import { FlagSize } from '@/constants/flags'
 import { QuestionType, getQuestionTypeDefinition } from '@/constants/tests'
@@ -41,6 +42,13 @@ export function MistakeList({ mistakes }: MistakeListProps) {
     />
   )
 
+  const renderShape = (question: Question): ReactNode => (
+    <span className={styles.shape}>
+      <CountryShape code={question.country.code} label={localize(question.country.name)} />
+      <span className={styles.shapeLabel}>{t('tests.mapPick.onMap')}</span>
+    </span>
+  )
+
   const renderSide = (question: Question, side: 'prompt' | 'answer'): ReactNode => {
     switch (question.type) {
       case QuestionType.CountryFromFlag:
@@ -51,6 +59,10 @@ export function MistakeList({ mistakes }: MistakeListProps) {
         return side === 'prompt' ? renderCountry(question) : renderCapital(question)
       case QuestionType.FlagFromCountry:
         return side === 'prompt' ? renderCountry(question) : renderFlag(question)
+      case QuestionType.CountryFromMap:
+        return side === 'prompt' ? renderShape(question) : renderCountry(question)
+      case QuestionType.MapFromCountry:
+        return side === 'prompt' ? renderCountry(question) : renderShape(question)
     }
   }
 

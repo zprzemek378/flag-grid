@@ -108,3 +108,30 @@
   font-size: $text-xs;
   color: $c-text-subtle;
 }
+
+.warning {
+  font-size: $text-xs;
+  font-weight: 600;
+  color: #d64545;
+}
+
+// The question a wrong answer would have been right for: prompt → answer.
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2 $space-4;
+}
+
+.pairArrow {
+  color: $c-text-subtle;
+}
+
+.pairFlag {
+  width: clamp(4rem, 14vw, 5.5rem);
+  height: auto;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-surface-alt;
+}

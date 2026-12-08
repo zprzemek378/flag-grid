@@ -1647,7 +1647,7 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
       emblemColors: [FlagColor.White],
       layout: FlagLayout.Canton,
       symmetricBands: false,
-      hasEmblem: false,
+      hasEmblem: true,
     },
   },
   [Country.Thailand]: {
@@ -3398,7 +3398,7 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
       emblemColors: [FlagColor.Yellow, FlagColor.White],
       layout: FlagLayout.Diagonal,
       symmetricBands: false,
-      hasEmblem: false,
+      hasEmblem: true,
     },
   },
   [Country.Fiji]: {
@@ -3432,7 +3432,7 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
       emblemColors: [FlagColor.White],
       layout: FlagLayout.Diagonal,
       symmetricBands: false,
-      hasEmblem: false,
+      hasEmblem: true,
     },
   },
   [Country.Vanuatu]: {
@@ -3551,7 +3551,7 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
       emblemColors: [FlagColor.White],
       layout: FlagLayout.Canton,
       symmetricBands: false,
-      hasEmblem: false,
+      hasEmblem: true,
     },
   },
   [Country.Tonga]: {
@@ -3585,7 +3585,7 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
       emblemColors: [FlagColor.Yellow],
       layout: FlagLayout.Canton,
       symmetricBands: false,
-      hasEmblem: false,
+      hasEmblem: true,
     },
   },
 }

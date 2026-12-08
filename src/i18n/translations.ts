@@ -49,6 +49,7 @@ const pl = {
   'presets.exportSelection': 'Eksportuj wybór',
   'presets.import': 'Importuj',
   'presets.empty': 'Nie masz jeszcze zapisanych presetów.',
+  'presets.reviewGroup': 'Automatyczne – do powtórki',
   'presets.delete': 'Usuń preset',
   'presets.currentSelection': 'Bieżący wybór',
   'presets.importedName': 'Zaimportowany preset',
@@ -99,6 +100,8 @@ const pl = {
   'tests.resultIncorrect': 'Niepoprawnie.',
   'tests.yourAnswer': 'Twoja odpowiedź: {answer}',
   'tests.correctAnswer': 'Poprawna odpowiedź',
+  'tests.answerFits': 'Twoja odpowiedź pasuje do pytania',
+  'tests.answerFitsMapLegend': 'Na zielono poprawny kraj, na czerwono kraj z Twojej odpowiedzi.',
   'tests.abort': 'Przerwij test',
   'tests.finished.title': 'Test ukończony',
   'tests.finished.summary':
@@ -107,7 +110,23 @@ const pl = {
   'tests.finished.noMistakes': 'Ani jednej pomyłki — komplet za pierwszym razem.',
   'tests.mistakeCount': 'błędnie {count}×',
   'tests.finished.restart': 'Jeszcze raz',
+  'tests.finished.practiseMistakes': 'Powtórz błędy ({count})',
   'tests.finished.settings': 'Zmień ustawienia',
+  'tests.finished.reviewPreset':
+    'Kraje z błędami ({count}) zapisano jako preset „{name}”. Znajdziesz go w ustawieniach testu i w zakładce Flagi.',
+  'tests.mapPick.hint':
+    'Kliknij kraj i zatwierdź. Mapę przesuwasz przeciągnięciem, a przybliżasz kółkiem myszy lub dwoma palcami.',
+  'tests.mapPick.pickFirst': 'Najpierw kliknij kraj na mapie.',
+  'tests.mapPick.yourPick': 'Twój wybór: {country}',
+  'tests.mapPick.legend': 'Na zielono poprawny kraj, na czerwono Twój wybór.',
+  'tests.mapPick.onMap': 'na mapie',
+
+  'map.loading': 'Wczytywanie mapy…',
+  'map.error': 'Nie udało się wczytać mapy.',
+  'map.retry': 'Spróbuj ponownie',
+  'map.zoomIn': 'Przybliż',
+  'map.zoomOut': 'Oddal',
+  'map.reset': 'Wróć do początkowego widoku',
 
   'notFound.code': '404',
   'notFound.title': 'Nie znaleziono strony',
@@ -165,6 +184,7 @@ const en: Record<TranslationKey, string> = {
   'presets.exportSelection': 'Export selection',
   'presets.import': 'Import',
   'presets.empty': 'No presets saved yet.',
+  'presets.reviewGroup': 'Automatic – to review',
   'presets.delete': 'Delete preset',
   'presets.currentSelection': 'Current selection',
   'presets.importedName': 'Imported preset',
@@ -215,6 +235,8 @@ const en: Record<TranslationKey, string> = {
   'tests.resultIncorrect': 'Not quite.',
   'tests.yourAnswer': 'Your answer: {answer}',
   'tests.correctAnswer': 'Correct answer',
+  'tests.answerFits': 'Your answer fits this question',
+  'tests.answerFitsMapLegend': 'The correct country is green, the one you named is red.',
   'tests.abort': 'Stop the test',
   'tests.finished.title': 'Test complete',
   'tests.finished.summary':
@@ -223,7 +245,23 @@ const en: Record<TranslationKey, string> = {
   'tests.finished.noMistakes': 'Not a single mistake — all correct first time.',
   'tests.mistakeCount': 'wrong {count}×',
   'tests.finished.restart': 'Run it again',
+  'tests.finished.practiseMistakes': 'Practise the mistakes ({count})',
   'tests.finished.settings': 'Change the settings',
+  'tests.finished.reviewPreset':
+    'The countries you missed ({count}) were saved as the preset “{name}”. You will find it in the test settings and on the Flags tab.',
+  'tests.mapPick.hint':
+    'Tap the country, then confirm. Drag to move the map; zoom with the mouse wheel or two fingers.',
+  'tests.mapPick.pickFirst': 'Tap a country on the map first.',
+  'tests.mapPick.yourPick': 'Your pick: {country}',
+  'tests.mapPick.legend': 'The correct country is green, your pick is red.',
+  'tests.mapPick.onMap': 'on the map',
+
+  'map.loading': 'Loading the map…',
+  'map.error': 'The map could not be loaded.',
+  'map.retry': 'Try again',
+  'map.zoomIn': 'Zoom in',
+  'map.zoomOut': 'Zoom out',
+  'map.reset': 'Back to the starting view',
 
   'notFound.code': '404',
   'notFound.title': 'Page not found',

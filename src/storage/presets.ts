@@ -1,7 +1,7 @@
 // Presets live in localStorage. Everything read back is validated, because the
 // value can be hand-edited or left over from an older version of the app.
 
-import type { CountryPreset } from '@/constants/presets'
+import type { CountryPreset, ReviewOrigin } from '@/constants/presets'
 
 import { STORAGE_KEYS, readStoredJson, writeStoredJson } from './localStorage'
 
@@ -20,6 +20,16 @@ function isPreset(value: unknown): value is CountryPreset {
   )
 }
 
+function readReviewOrigin(value: unknown): ReviewOrigin | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined
+  }
+
+  const { source } = value as Partial<ReviewOrigin>
+
+  return typeof source === 'string' ? { source } : undefined
+}
+
 export function readStoredPresets(knownCodes: ReadonlySet<string>): CountryPreset[] {
   const stored = readStoredJson<unknown>(STORAGE_KEYS.presets)
 
@@ -32,6 +42,7 @@ export function readStoredPresets(knownCodes: ReadonlySet<string>): CountryPrese
     countries: preset.countries.filter((code) => knownCodes.has(code)),
     createdAt: preset.createdAt ?? new Date().toISOString(),
     updatedAt: preset.updatedAt ?? preset.createdAt ?? new Date().toISOString(),
+    review: readReviewOrigin(preset.review),
   }))
 }
 

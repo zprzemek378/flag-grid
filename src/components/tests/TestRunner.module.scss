@@ -2,8 +2,9 @@
   display: flex;
   flex-direction: column;
   gap: $space-4;
-  max-width: 40rem;
-  margin-inline: auto;
+  // Uses the whole content width, so the card does not change size with each
+  // question and the map gets as much room as the screen offers.
+  width: 100%;
 }
 
 .header {
@@ -68,4 +69,14 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: $space-2;
+}
+
+.reviewNote {
+  max-width: 60ch;
+  padding: $space-3 $space-4;
+  border: 1px solid $c-border-accent;
+  border-radius: $radius-sm;
+  background-color: $c-surface-accent;
+  font-size: $text-sm;
+  color: $c-text;
 }

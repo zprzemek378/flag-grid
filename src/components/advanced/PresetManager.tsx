@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
 
+import type { CountryPreset } from '@/constants/presets'
 import { ALL_COUNTRY_CODES } from '@/constants/selectionTree'
 import {
   buildPresetPayload,
   parsePresetPayload,
   serializePreset,
 } from '@/helpers/presetTransfer'
+import { splitPresets } from '@/helpers/reviewPreset'
 import { usePresets } from '@/hooks/usePresets'
 import { useLanguage } from '@/i18n/useLanguage'
 
@@ -39,6 +41,8 @@ export function PresetManager({ selectedCountries, onApply }: PresetManagerProps
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' })
   const [importText, setImportText] = useState('')
   const [status, setStatus] = useState<{ text: string; isError: boolean } | null>(null)
+
+  const groups = useMemo(() => splitPresets(presets), [presets])
 
   const existingName = useMemo(
     () =>
@@ -94,6 +98,53 @@ export function PresetManager({ selectedCountries, onApply }: PresetManagerProps
     })
   }
 
+  const renderPreset = (preset: CountryPreset) => (
+    <div
+      key={preset.id}
+      className={preset.review ? `${styles.preset} ${styles.reviewPreset}` : styles.preset}
+    >
+      <button
+        type="button"
+        className={styles.applyButton}
+        onClick={() => onApply(preset.countries)}
+        title={t('presets.apply')}
+      >
+        <span>{preset.name}</span>
+        <span className={styles.presetCount}>{preset.countries.length}</span>
+      </button>
+      <Button
+        small
+        iconOnly
+        variant={ButtonVariant.Ghost}
+        title={t('presets.updateFromSelection')}
+        aria-label={t('presets.updateFromSelection')}
+        onClick={() => updatePreset(preset.id, selectedCountries)}
+      >
+        <span aria-hidden="true">⭮</span>
+      </Button>
+      <Button
+        small
+        iconOnly
+        variant={ButtonVariant.Ghost}
+        title={t('presets.export')}
+        aria-label={t('presets.export')}
+        onClick={() => openExport(preset.name, preset.countries)}
+      >
+        <span aria-hidden="true">⇪</span>
+      </Button>
+      <Button
+        small
+        iconOnly
+        variant={ButtonVariant.Ghost}
+        title={t('presets.delete')}
+        aria-label={t('presets.delete')}
+        onClick={() => deletePreset(preset.id)}
+      >
+        <span aria-hidden="true">✕</span>
+      </Button>
+    </div>
+  )
+
   return (
     <div className={styles.manager}>
       <div className={styles.toolbar}>
@@ -139,53 +190,20 @@ export function PresetManager({ selectedCountries, onApply }: PresetManagerProps
 
       {presets.length === 0 ? (
         <p className={styles.empty}>{t('presets.empty')}</p>
-      ) : (
-        <div className={styles.list}>
-          {presets.map((preset) => (
-            <div key={preset.id} className={styles.preset}>
-              <button
-                type="button"
-                className={styles.applyButton}
-                onClick={() => onApply(preset.countries)}
-                title={t('presets.apply')}
-              >
-                <span>{preset.name}</span>
-                <span className={styles.presetCount}>{preset.countries.length}</span>
-              </button>
-              <Button
-                small
-                iconOnly
-                variant={ButtonVariant.Ghost}
-                title={t('presets.updateFromSelection')}
-                aria-label={t('presets.updateFromSelection')}
-                onClick={() => updatePreset(preset.id, selectedCountries)}
-              >
-                <span aria-hidden="true">⭮</span>
-              </Button>
-              <Button
-                small
-                iconOnly
-                variant={ButtonVariant.Ghost}
-                title={t('presets.export')}
-                aria-label={t('presets.export')}
-                onClick={() => openExport(preset.name, preset.countries)}
-              >
-                <span aria-hidden="true">⇪</span>
-              </Button>
-              <Button
-                small
-                iconOnly
-                variant={ButtonVariant.Ghost}
-                title={t('presets.delete')}
-                aria-label={t('presets.delete')}
-                onClick={() => deletePreset(preset.id)}
-              >
-                <span aria-hidden="true">✕</span>
-              </Button>
-            </div>
-          ))}
+      ) : null}
+
+      {groups.own.length > 0 ? (
+        <div className={styles.list}>{groups.own.map((preset) => renderPreset(preset))}</div>
+      ) : null}
+
+      {groups.review.length > 0 ? (
+        <div className={styles.reviewGroup}>
+          <span className={styles.groupTitle}>{t('presets.reviewGroup')}</span>
+          <div className={styles.list}>
+            {groups.review.map((preset) => renderPreset(preset))}
+          </div>
         </div>
-      )}
+      ) : null}
 
       {dialog.kind === 'export' ? (
         <Modal

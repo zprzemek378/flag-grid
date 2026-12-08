@@ -15,6 +15,8 @@ Other commands:
 npm run build    # type-check + production build into dist/
 npm run preview  # serve the production build
 npm run lint     # oxlint
+npm test         # run the test suite once
+npm run test:watch  # re-run tests on change
 ```
 
 Requires Node.js 20+.
@@ -148,8 +150,10 @@ Two rules worth knowing when adding data:
 The Tests tab runs a quiz over a chosen set of countries. `src/constants/tests.ts` holds
 the extension point: a **test kind** lists the **question types** it may draw from, so a
 new kind is one entry in `TEST_KINDS` and nothing else. The only kind so far is Daily,
-which offers four question types — country from flag, country from capital, capital from
-country, and flag from country.
+which offers six question types — country from flag, country from capital, capital from
+country, flag from country, country from map (a highlighted country, name typed) and
+find the country on the map (a name, the country picked on the map). Each type declares
+its `answerMode`: typed, self-assessed or map pick.
 
 A run asks one question per country per selected type, in random order
 (`src/helpers/testSession.ts`). Typed answers are accepted in any of the three languages
@@ -164,3 +168,69 @@ only when every question has been answered correctly. The progress bar tracks *m
 questions against the total, which is the number that actually reaches 100%; the answer,
 correct and wrong counters are shown separately because retries make them exceed the
 total.
+
+A finished run that had any mistakes saves a **review preset**: every country answered
+wrong at least once, in any question type (`src/helpers/reviewPreset.ts`). It is named
+after the moment the run ended, year first so the list sorts by date, followed by what the
+run was drawn from — `Do powtórki 2026-12-08 21:45 · Scandinavia`, or
+`… · [bieżący wybór]` for the Flags tab selection. A review of a review names the
+original set, so names never nest. A name that is already taken gets a ` (2)`-style
+suffix rather than overwriting anything. The preset is saved from the answer that ends
+the run, not from an effect, so it is written exactly once, and the finish screen offers
+to practise it straight away with the same question types.
+
+Such presets carry `review: { source }`. Both the test setup and the Flags tab list them
+in a separate group below the person's own presets, newest first, so the own ones stay
+easy to find. Saving a preset by hand over an automatic one makes it an ordinary preset.
+
+## World map
+
+The map questions draw an SVG world map from Natural Earth 1:50m data (`world-atlas`),
+projected with `d3-geo` and decoded with `topojson-client`. The data file (~240 kB
+gzipped) and both libraries load only when a map is first shown: `src/hooks/useWorldMap.ts`
+imports `src/helpers/worldMap.ts` dynamically, and the JSON ships as a separate static
+asset.
+
+- **Country codes.** world-atlas keys features by ISO numeric codes;
+  `src/constants/worldMap.ts` maps them to the app's alpha-2 codes. Kosovo has no code
+  and is matched by name; Somaliland and Northern Cyprus count as Somalia and Cyprus.
+  Tuvalu is missing from the 1:50m data and is shown as a point only.
+- **Framing.** A country is framed on its largest polygon, so France does not stretch to
+  French Guiana. A map pick starts framed on every country in the run, so the view gives
+  nothing away; after the answer it moves to the correct country (and the wrong pick).
+- **Small countries.** Anything smaller than a few pixels on screen gets a round marker
+  with a finger-sized hit area; the marker disappears once zooming makes the shape itself
+  big enough.
+- **Interaction.** `src/components/advanced/WorldMap.tsx` handles drag, wheel and
+  trackpad zoom, two-finger pinch and the zoom buttons itself; a press that moves less
+  than a few pixels counts as a tap. The pure view arithmetic is in
+  `src/helpers/mapView.ts`.
+
+## Testing
+
+Tests run on [Vitest](https://vitest.dev) with jsdom and Testing Library, configured in
+the `test` block of `vite.config.ts`, so the `@/` alias works as in the app. Test files sit
+next to the code they cover as `*.test.ts(x)`; shared helpers live in `src/test/`:
+
+- `setup.ts` adds the jest-dom matchers, fills in what jsdom lacks (`ResizeObserver`,
+  `matchMedia`, pointer capture) and clears localStorage after every test.
+- `render.tsx` renders inside the theme, language and router providers, and `tr()` returns
+  an interface string as the app shows it, so tests do not hard-code copy.
+- `fakeWorldMap.ts` is a tiny map (two countries, a microstate, a territory) plus helpers
+  that give elements a size and skip animations — jsdom does no layout.
+
+What is covered:
+
+- **Data integrity** — every country has names, capitals, a known subregion, languages and
+  a valid flag profile; every country has a map location; translations share keys and
+  placeholders across languages.
+- **Pure logic** — answer matching, the session's round logic, the flag taxonomy, preset
+  import/export and review preset naming, the map's zoom and framing arithmetic.
+- **The real map** — `src/helpers/worldMap.test.ts` builds the map from the shipped
+  world-atlas file, checking coverage, merged territories and framing.
+- **Components and pages** — driven through roles and text as a user would: answering
+  every question type, picking on the map (tap, drag, pinch, wheel), the review preset
+  flow, preset management, filters and the routes.
+
+Tests are type-checked by `tsconfig.test.json`, which adds the Node types; the app's own
+`tsconfig.app.json` leaves test files out.

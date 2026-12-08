@@ -14,20 +14,30 @@ export const QuestionType = {
   CountryFromCapital: 'country-from-capital',
   CapitalFromCountry: 'capital-from-country',
   FlagFromCountry: 'flag-from-country',
+  CountryFromMap: 'country-from-map',
+  MapFromCountry: 'map-from-country',
 } as const
 
 export type QuestionType = (typeof QuestionType)[keyof typeof QuestionType]
+
+/** How a question is answered. */
+export const AnswerMode = {
+  /** A name is typed and checked against every known form. */
+  Typed: 'typed',
+  /** Nothing to type: the answer is revealed and the person marks themselves. */
+  SelfAssessed: 'self-assessed',
+  /** The country is picked on the world map. */
+  MapPick: 'map-pick',
+} as const
+
+export type AnswerMode = (typeof AnswerMode)[keyof typeof AnswerMode]
 
 export type QuestionTypeDefinition = {
   id: QuestionType
   name: LocalizedText
   /** Instruction shown above the question. */
   prompt: LocalizedText
-  /**
-   * True when there is nothing to type: the answer is revealed and the person
-   * marks themselves right or wrong.
-   */
-  selfAssessed: boolean
+  answerMode: AnswerMode
 }
 
 export const QUESTION_TYPES: QuestionTypeDefinition[] = [
@@ -35,7 +45,7 @@ export const QUESTION_TYPES: QuestionTypeDefinition[] = [
     id: QuestionType.CountryFromFlag,
     name: { pl: 'Kraj na podstawie flagi', en: 'Country from flag' },
     prompt: { pl: 'Jaki to kraj?', en: 'Which country is this?' },
-    selfAssessed: false,
+    answerMode: AnswerMode.Typed,
   },
   {
     id: QuestionType.CountryFromCapital,
@@ -44,13 +54,13 @@ export const QUESTION_TYPES: QuestionTypeDefinition[] = [
       pl: 'Którego kraju jest to stolica?',
       en: 'Which country has this capital?',
     },
-    selfAssessed: false,
+    answerMode: AnswerMode.Typed,
   },
   {
     id: QuestionType.CapitalFromCountry,
     name: { pl: 'Stolica na podstawie kraju', en: 'Capital from country' },
     prompt: { pl: 'Jaka jest stolica tego kraju?', en: 'What is this country capital?' },
-    selfAssessed: false,
+    answerMode: AnswerMode.Typed,
   },
   {
     id: QuestionType.FlagFromCountry,
@@ -59,7 +69,22 @@ export const QUESTION_TYPES: QuestionTypeDefinition[] = [
       pl: 'Przypomnij sobie flagę, a potem odkryj odpowiedź i oceń się sam.',
       en: 'Picture the flag, then reveal the answer and judge yourself.',
     },
-    selfAssessed: true,
+    answerMode: AnswerMode.SelfAssessed,
+  },
+  {
+    id: QuestionType.CountryFromMap,
+    name: { pl: 'Kraj na podstawie mapy', en: 'Country from map' },
+    prompt: {
+      pl: 'Jaki kraj jest zaznaczony na mapie?',
+      en: 'Which country is highlighted on the map?',
+    },
+    answerMode: AnswerMode.Typed,
+  },
+  {
+    id: QuestionType.MapFromCountry,
+    name: { pl: 'Kraj na mapie na podstawie nazwy', en: 'Find the country on the map' },
+    prompt: { pl: 'Wskaż ten kraj na mapie.', en: 'Find this country on the map.' },
+    answerMode: AnswerMode.MapPick,
   },
 ]
 
@@ -84,6 +109,8 @@ export const TEST_KINDS: TestKindDefinition[] = [
       QuestionType.CountryFromCapital,
       QuestionType.CapitalFromCountry,
       QuestionType.FlagFromCountry,
+      QuestionType.CountryFromMap,
+      QuestionType.MapFromCountry,
     ],
   },
 ]
