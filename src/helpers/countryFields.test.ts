@@ -23,9 +23,31 @@ describe('getCountryFieldValue', () => {
     expect(getCountryFieldValue(austria, field, language)).toBe(expected)
   })
 
-  it('lists languages in the interface language', () => {
-    expect(getCountryFieldValue(austria, CountryField.Languages, Language.Pl)).toBe('niemiecki')
-    expect(getCountryFieldValue(austria, CountryField.Languages, Language.En)).toBe('German')
+  it('lists official languages, then the other ones, in the interface language', () => {
+    expect(getCountryFieldValue(austria, CountryField.Languages, Language.Pl)).toBe(
+      'niemiecki (też: chorwacki, słoweński, węgierski)',
+    )
+    expect(getCountryFieldValue(austria, CountryField.Languages, Language.En)).toBe(
+      'German (also: Croatian, Slovene, Hungarian)',
+    )
+    expect(
+      getCountryFieldValue(getCountry(Country.Switzerland), CountryField.Languages, Language.En),
+    ).toBe('German, French, Italian, Romansh')
+  })
+
+  it('names the driving side', () => {
+    expect(getCountryFieldValue(austria, CountryField.DrivingSide, Language.Pl)).toBe('prawostronny')
+    expect(
+      getCountryFieldValue(getCountry(Country.UnitedKingdom), CountryField.DrivingSide, Language.En),
+    ).toBe('left')
+  })
+
+  it('lists colonial powers oldest first, or says there were none', () => {
+    expect(
+      getCountryFieldValue(getCountry(Country.Philippines), CountryField.ColonialPast, Language.Pl),
+    ).toBe('Hiszpania → Stany Zjednoczone')
+    expect(getCountryFieldValue(austria, CountryField.ColonialPast, Language.Pl)).toBe('brak')
+    expect(getCountryFieldValue(austria, CountryField.ColonialPast, Language.En)).toBe('none')
   })
 
   it('returns a value for every field of every country', () => {

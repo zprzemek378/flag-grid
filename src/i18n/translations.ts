@@ -77,7 +77,7 @@ const pl = {
   'tests.setup.currentSelection': 'Bieżący wybór z zakładki Flagi',
   'tests.setup.kind': 'Rodzaj testu',
   'tests.setup.questionTypes': 'Rodzaje pytań',
-  'tests.setup.summary': '{countries} krajów × {types} rodzaje pytań = {questions} pytań',
+  'tests.setup.summary': 'Kraje: {countries} × rodzaje pytań: {types} = pytania: {questions}',
   'tests.setup.start': 'Rozpocznij test',
   'tests.setup.noPresets':
     'Nie masz zapisanych presetów. Możesz użyć bieżącego wyboru z zakładki Flagi albo najpierw zapisać preset.',
@@ -120,6 +120,12 @@ const pl = {
   'tests.mapPick.yourPick': 'Twój wybór: {country}',
   'tests.mapPick.legend': 'Na zielono poprawny kraj, na czerwono Twój wybór.',
   'tests.mapPick.onMap': 'na mapie',
+  'tests.choiceLabel': 'Odpowiedzi',
+  'tests.choice.officialLanguages': 'Języki urzędowe',
+  'tests.choice.otherLanguages': 'Używane też: {languages}',
+  'tests.choice.allPowers': 'Wszystkie mocarstwa kolonialne',
+  'tests.choice.andMore': 'i {count} innych',
+  'tests.choice.neverColonised': 'nie był kolonią',
 
   'map.loading': 'Wczytywanie mapy…',
   'map.error': 'Nie udało się wczytać mapy.',
@@ -212,7 +218,7 @@ const en: Record<TranslationKey, string> = {
   'tests.setup.currentSelection': 'Current selection from the Flags tab',
   'tests.setup.kind': 'Test kind',
   'tests.setup.questionTypes': 'Question types',
-  'tests.setup.summary': '{countries} countries × {types} question types = {questions} questions',
+  'tests.setup.summary': 'Countries: {countries} × question types: {types} = questions: {questions}',
   'tests.setup.start': 'Start the test',
   'tests.setup.noPresets':
     'No presets saved yet. Use the current selection from the Flags tab, or save a preset first.',
@@ -255,6 +261,12 @@ const en: Record<TranslationKey, string> = {
   'tests.mapPick.yourPick': 'Your pick: {country}',
   'tests.mapPick.legend': 'The correct country is green, your pick is red.',
   'tests.mapPick.onMap': 'on the map',
+  'tests.choiceLabel': 'Answers',
+  'tests.choice.officialLanguages': 'Official languages',
+  'tests.choice.otherLanguages': 'Also spoken: {languages}',
+  'tests.choice.allPowers': 'All colonial powers',
+  'tests.choice.andMore': 'and {count} more',
+  'tests.choice.neverColonised': 'never a colony',
 
   'map.loading': 'Loading the map…',
   'map.error': 'The map could not be loaded.',

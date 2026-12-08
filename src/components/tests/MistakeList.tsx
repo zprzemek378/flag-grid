@@ -2,7 +2,10 @@ import type { ReactNode } from 'react'
 
 import { CountryShape } from '@/components/advanced/CountryShape'
 import { MultilingualName } from '@/components/advanced/MultilingualName'
+import { COLONIAL_POWER_NAMES } from '@/constants/colonialPowers'
+import { DRIVING_SIDE_NAMES } from '@/constants/drivingSide'
 import { FlagSize } from '@/constants/flags'
+import { SPOKEN_LANGUAGE_NAMES } from '@/constants/languages'
 import { QuestionType, getQuestionTypeDefinition } from '@/constants/tests'
 import { getFlagUrl } from '@/helpers/flagUrl'
 import type { Question } from '@/helpers/testSession'
@@ -17,7 +20,7 @@ type MistakeListProps = {
 
 /** Questions missed at least once, with what was asked, the answer and the tally. */
 export function MistakeList({ mistakes }: MistakeListProps) {
-  const { t, localize } = useLanguage()
+  const { t, localize, language } = useLanguage()
 
   const renderFlag = (question: Question): ReactNode => (
     <img
@@ -49,6 +52,29 @@ export function MistakeList({ mistakes }: MistakeListProps) {
     </span>
   )
 
+  const renderText = (text: string): ReactNode => <span className={styles.text}>{text}</span>
+
+  const renderFact = (question: Question): ReactNode => {
+    const { country } = question
+
+    switch (question.type) {
+      case QuestionType.DrivingSideFromCountry:
+        return renderText(DRIVING_SIDE_NAMES[country.drivingSide][language])
+      case QuestionType.LanguageFromCountry:
+        return renderText(
+          country.officialLanguages.map((item) => SPOKEN_LANGUAGE_NAMES[item][language]).join(', '),
+        )
+      default:
+        return renderText(
+          country.colonialPowers.length > 0
+            ? country.colonialPowers
+                .map((power) => COLONIAL_POWER_NAMES[power][language])
+                .join(' → ')
+            : t('tests.choice.neverColonised'),
+        )
+    }
+  }
+
   const renderSide = (question: Question, side: 'prompt' | 'answer'): ReactNode => {
     switch (question.type) {
       case QuestionType.CountryFromFlag:
@@ -63,6 +89,10 @@ export function MistakeList({ mistakes }: MistakeListProps) {
         return side === 'prompt' ? renderShape(question) : renderCountry(question)
       case QuestionType.MapFromCountry:
         return side === 'prompt' ? renderCountry(question) : renderShape(question)
+      case QuestionType.DrivingSideFromCountry:
+      case QuestionType.LanguageFromCountry:
+      case QuestionType.ColonialPowerFromCountry:
+        return side === 'prompt' ? renderCountry(question) : renderFact(question)
     }
   }
 

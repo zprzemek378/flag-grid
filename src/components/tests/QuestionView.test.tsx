@@ -307,4 +307,142 @@ describe('QuestionView', () => {
       expect(screen.getByRole('button', { name: tr('tests.check') })).toBeInTheDocument()
     })
   })
+
+  describe('choice questions', () => {
+    function choices() {
+      return within(screen.getByRole('group', { name: tr('tests.choiceLabel') })).getAllByRole(
+        'button',
+      )
+    }
+
+    it('asks for the driving side with left and right, focusing the first', () => {
+      renderQuestion(QuestionType.DrivingSideFromCountry, getCountry(Country.UnitedKingdom))
+
+      expect(screen.getByText(prompt(QuestionType.DrivingSideFromCountry))).toBeInTheDocument()
+      expect(screen.getByText('Wielka Brytania')).toBeInTheDocument()
+      expect(choices().map((button) => button.textContent)).toEqual(['lewostronny', 'prawostronny'])
+      expect(choices()[0]).toHaveFocus()
+      expect(screen.getByText(tr('tests.keyboardHint'))).toBeInTheDocument()
+    })
+
+    it('answers with the arrow keys and Enter, then moves on with Enter', async () => {
+      const { onAnswer } = renderQuestion(QuestionType.DrivingSideFromCountry)
+
+      await userEvent.keyboard('{ArrowRight}{Enter}')
+
+      expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
+      expect(choices().every((button) => (button as HTMLButtonElement).disabled)).toBe(true)
+      expect(screen.getByRole('button', { name: tr('tests.next') })).toHaveFocus()
+
+      await userEvent.keyboard('{Enter}')
+
+      expect(onAnswer).toHaveBeenCalledWith(true)
+    })
+
+    it('marks a wrong pick and the right answer', async () => {
+      const { onAnswer } = renderQuestion(QuestionType.DrivingSideFromCountry)
+
+      await userEvent.click(screen.getByRole('button', { name: 'lewostronny' }))
+
+      expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'lewostronny' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      expect(screen.getByRole('button', { name: 'lewostronny' }).className).toMatch(/choiceWrong/)
+      expect(screen.getByRole('button', { name: 'prawostronny' }).className).toMatch(
+        /choiceCorrect/,
+      )
+      // Nothing else fits a driving side.
+      expect(screen.queryByText(tr('tests.answerFits'))).toBeNull()
+
+      await userEvent.click(screen.getByRole('button', { name: tr('tests.next') }))
+
+      expect(onAnswer).toHaveBeenCalledWith(false)
+    })
+
+    it('asks for an official language among four and lists them all after', async () => {
+      renderQuestion(QuestionType.LanguageFromCountry, getCountry(Country.Switzerland))
+
+      const options = choices()
+
+      expect(options).toHaveLength(4)
+
+      const official = ['niemiecki', 'francuski', 'włoski', 'retoromański']
+      const right = options.find((button) => official.includes(button.textContent ?? ''))!
+
+      await userEvent.click(right)
+
+      expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
+      expect(screen.getByText(tr('tests.choice.officialLanguages'))).toBeInTheDocument()
+      expect(screen.getByText('niemiecki, francuski, włoski, retoromański')).toBeInTheDocument()
+    })
+
+    it('says where a wrongly picked language is official', async () => {
+      renderQuestion(QuestionType.LanguageFromCountry, poland)
+
+      const wrong = choices().find((button) => button.textContent !== 'polski')!
+      const label = wrong.textContent!
+
+      await userEvent.click(wrong)
+
+      expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
+      expect(screen.getByText(tr('tests.choice.officialLanguages')).nextElementSibling).toHaveTextContent(
+        /^polski$/,
+      )
+      expect(
+        screen.getByText(tr('tests.choice.otherLanguages', { languages: 'kaszubski, niemiecki' })),
+      ).toBeInTheDocument()
+
+      const fits = screen.getByText(tr('tests.answerFits')).nextElementSibling as HTMLElement
+
+      expect(within(fits).getByText(label)).toBeInTheDocument()
+    })
+
+    it('asks whose colony a country was, with "never" last', async () => {
+      renderQuestion(QuestionType.ColonialPowerFromCountry, getCountry(Country.Philippines))
+
+      const options = choices()
+
+      expect(options).toHaveLength(4)
+      expect(options.at(-1)).toHaveTextContent(tr('tests.choice.neverColonised'))
+
+      const right = options.find((button) =>
+        ['Hiszpania', 'Stany Zjednoczone'].includes(button.textContent ?? ''),
+      )!
+
+      await userEvent.click(right)
+
+      expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
+      expect(screen.getByText(tr('tests.choice.allPowers'))).toBeInTheDocument()
+      expect(screen.getByText('Hiszpania → Stany Zjednoczone')).toBeInTheDocument()
+    })
+
+    it('names other colonies of a wrongly picked power, but nothing for "never"', async () => {
+      renderQuestion(QuestionType.ColonialPowerFromCountry, getCountry(Country.Angola))
+
+      await userEvent.click(screen.getByRole('button', { name: tr('tests.choice.neverColonised') }))
+
+      expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
+      expect(screen.queryByText(tr('tests.answerFits'))).toBeNull()
+    })
+
+    it('names other colonies of a wrongly picked power', async () => {
+      renderQuestion(QuestionType.ColonialPowerFromCountry, getCountry(Country.Angola))
+
+      const wrong = choices().find(
+        (button) =>
+          button.textContent !== 'Portugalia' &&
+          button.textContent !== tr('tests.choice.neverColonised'),
+      )!
+
+      await userEvent.click(wrong)
+
+      const fits = screen.getByText(tr('tests.answerFits')).nextElementSibling as HTMLElement
+
+      expect(fits).toHaveTextContent(wrong.textContent!)
+      expect(fits.textContent).not.toMatch(/Angola/)
+    })
+  })
 })
+

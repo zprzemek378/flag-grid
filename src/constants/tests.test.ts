@@ -68,7 +68,7 @@ describe('test kinds', () => {
     }
   })
 
-  it('offers all six question types in the Daily test', () => {
-    expect(TEST_KINDS[0].questionTypes).toHaveLength(6)
+  it('offers every question type in the Daily test', () => {
+    expect(TEST_KINDS[0].questionTypes).toEqual(QUESTION_TYPES.map((type) => type.id))
   })
 })

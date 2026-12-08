@@ -34,7 +34,7 @@ describe('TestSetup', () => {
 
     expect(screen.getByRole('button', { name: `${tr('tests.setup.currentSelection')} (2)` })).toBeInTheDocument()
     expect(
-      screen.getByText(tr('tests.setup.summary', { countries: 2, types: 6, questions: 12 })),
+      screen.getByText(tr('tests.setup.summary', { countries: 2, types: ALL_TYPES.length, questions: 2 * ALL_TYPES.length })),
     ).toBeInTheDocument()
 
     await userEvent.click(startButton())
@@ -42,7 +42,7 @@ describe('TestSetup', () => {
     expect(onStart).toHaveBeenCalledWith(['PL', 'DE'], ALL_TYPES, '[bieżący wybór]')
   })
 
-  it('lists all six question types and remembers the choice', async () => {
+  it('lists every question type and remembers the choice', async () => {
     renderSetup()
 
     for (const type of QUESTION_TYPES) {
