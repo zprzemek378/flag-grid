@@ -11,6 +11,9 @@ function createId(): string {
   return `preset-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
 
+/** Why a rename was refused, or 'ok'. */
+export type RenameResult = 'ok' | 'empty' | 'taken'
+
 export type PresetsApi = {
   presets: CountryPreset[]
   /** Creates a preset, or overwrites the one that already carries this name. */
@@ -21,6 +24,11 @@ export type PresetsApi = {
    */
   addPreset: (name: string, countries: string[], review?: ReviewOrigin) => CountryPreset
   updatePreset: (id: string, countries: string[]) => void
+  /**
+   * Gives a preset a new name, refusing an empty one or one another preset
+   * already has (case aside). Automatic presets stay automatic.
+   */
+  renamePreset: (id: string, name: string) => RenameResult
   deletePreset: (id: string) => void
 }
 
@@ -84,6 +92,35 @@ export function usePresets(): PresetsApi {
     })
   }, [])
 
+  const renamePreset = useCallback((id: string, name: string): RenameResult => {
+    const trimmed = name.trim()
+
+    if (!trimmed) {
+      return 'empty'
+    }
+
+    // Read storage, as addPreset does, so a name taken elsewhere is seen.
+    const stored = readStoredPresets(KNOWN_CODES)
+
+    if (
+      stored.some(
+        (preset) => preset.id !== id && preset.name.toLowerCase() === trimmed.toLowerCase(),
+      )
+    ) {
+      return 'taken'
+    }
+
+    const now = new Date().toISOString()
+    const next = stored.map((preset) =>
+      preset.id === id ? { ...preset, name: trimmed, updatedAt: now } : preset,
+    )
+
+    writeStoredPresets(next)
+    setPresets(next)
+
+    return 'ok'
+  }, [])
+
   const deletePreset = useCallback(
     (id: string) => {
       setPresets((current) => {
@@ -118,5 +155,5 @@ export function usePresets(): PresetsApi {
     return preset
   }, [])
 
-  return { presets, savePreset, addPreset, updatePreset, deletePreset }
+  return { presets, savePreset, addPreset, updatePreset, renamePreset, deletePreset }
 }

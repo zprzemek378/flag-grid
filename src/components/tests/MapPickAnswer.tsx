@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import { WorldMap } from '@/components/advanced/WorldMap'
 import { Button } from '@/components/ui/Button'
 import { ButtonVariant } from '@/components/ui/buttonVariant'
 import { COUNTRY_LIST, type CountryInfo } from '@/constants/countries'
 import { MapMark } from '@/helpers/mapView'
+import { useEnterToContinue } from '@/hooks/useDocumentKeys'
 import { useLanguage } from '@/i18n/useLanguage'
 
 import styles from './QuestionView.module.scss'
@@ -22,48 +23,22 @@ type MapPickAnswerProps = {
   onAnswer: (correct: boolean) => void
 }
 
-/** The answer half of a map question: pick a country, check, move on. */
+/**
+ * The answer half of a map question: tapping a country is the answer — there
+ * is no confirm step. Dragging and pinching only move the map. Enter, or the
+ * button, then moves on.
+ */
 export function MapPickAnswer({ country, frame, mapHeight, onAnswer }: MapPickAnswerProps) {
   const { t, localize } = useLanguage()
   const [selected, setSelected] = useState<string | null>(null)
-  const [verdict, setVerdict] = useState<boolean | null>(null)
-  const [nudged, setNudged] = useState(false)
 
-  const check = () => {
-    if (!selected) {
-      setNudged(true)
-      return
-    }
+  const verdict = selected === null ? null : selected === country.code
 
-    setVerdict(selected === country.code)
-  }
-
-  // Enter confirms the pick, as it does for a typed answer. Focused buttons
-  // handle Enter themselves.
-  useEffect(() => {
-    if (verdict !== null || !selected) {
-      return
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null
-
-      if (event.key !== 'Enter' || target?.closest('button, input, textarea, a')) {
-        return
-      }
-
-      event.preventDefault()
-      setVerdict(selected === country.code)
-    }
-
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [selected, verdict, country.code])
+  useEnterToContinue(() => onAnswer(verdict === true), verdict !== null)
 
   const marks = useMemo(() => {
     if (verdict === null) {
-      return selected ? { [selected]: MapMark.Selected } : {}
+      return {}
     }
 
     return selected && selected !== country.code
@@ -89,27 +64,11 @@ export function MapPickAnswer({ country, frame, mapHeight, onAnswer }: MapPickAn
         frame={mapFrame}
         label={t('tests.mapPick.hint')}
         height={mapHeight}
-        onSelect={
-          verdict === null
-            ? (code) => {
-                setSelected(code)
-                setNudged(false)
-              }
-            : undefined
-        }
+        onSelect={verdict === null ? setSelected : undefined}
       />
 
       {verdict === null ? (
-        <>
-          <div className={styles.actions}>
-            <Button variant={ButtonVariant.Primary} onClick={check}>
-              {t('tests.check')}
-            </Button>
-          </div>
-          <p className={nudged ? styles.warning : styles.hint}>
-            {nudged ? t('tests.mapPick.pickFirst') : t('tests.mapPick.hint')}
-          </p>
-        </>
+        <p className={styles.hint}>{t('tests.mapPick.hint')}</p>
       ) : (
         <>
           <div className={styles.result}>

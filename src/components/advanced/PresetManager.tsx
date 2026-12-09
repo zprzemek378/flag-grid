@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 
 import type { CountryPreset } from '@/constants/presets'
 import { ALL_COUNTRY_CODES } from '@/constants/selectionTree'
@@ -8,7 +8,7 @@ import {
   serializePreset,
 } from '@/helpers/presetTransfer'
 import { splitPresets } from '@/helpers/reviewPreset'
-import { usePresets } from '@/hooks/usePresets'
+import { usePresets, type RenameResult } from '@/hooks/usePresets'
 import { useLanguage } from '@/i18n/useLanguage'
 
 import { Button } from '../ui/Button'
@@ -27,6 +27,12 @@ type DialogState =
   | { kind: 'export'; json: string }
   | { kind: 'import' }
 
+type RenameState = {
+  id: string
+  value: string
+  error: Exclude<RenameResult, 'ok'> | null
+}
+
 const KNOWN_CODES: ReadonlySet<string> = new Set(ALL_COUNTRY_CODES)
 
 /**
@@ -35,12 +41,13 @@ const KNOWN_CODES: ReadonlySet<string> = new Set(ALL_COUNTRY_CODES)
  */
 export function PresetManager({ selectedCountries, onApply }: PresetManagerProps) {
   const { t } = useLanguage()
-  const { presets, savePreset, updatePreset, deletePreset } = usePresets()
+  const { presets, savePreset, updatePreset, renamePreset, deletePreset } = usePresets()
 
   const [name, setName] = useState('')
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' })
   const [importText, setImportText] = useState('')
   const [status, setStatus] = useState<{ text: string; isError: boolean } | null>(null)
+  const [renaming, setRenaming] = useState<RenameState | null>(null)
 
   const groups = useMemo(() => splitPresets(presets), [presets])
 
@@ -98,52 +105,126 @@ export function PresetManager({ selectedCountries, onApply }: PresetManagerProps
     })
   }
 
-  const renderPreset = (preset: CountryPreset) => (
-    <div
-      key={preset.id}
-      className={preset.review ? `${styles.preset} ${styles.reviewPreset}` : styles.preset}
-    >
-      <button
-        type="button"
-        className={styles.applyButton}
-        onClick={() => onApply(preset.countries)}
-        title={t('presets.apply')}
-      >
-        <span>{preset.name}</span>
-        <span className={styles.presetCount}>{preset.countries.length}</span>
-      </button>
+  const submitRename = (event: FormEvent) => {
+    event.preventDefault()
+
+    if (!renaming) {
+      return
+    }
+
+    const result = renamePreset(renaming.id, renaming.value)
+
+    setRenaming(result === 'ok' ? null : { ...renaming, error: result })
+  }
+
+  const renderRenameForm = (preset: CountryPreset, state: RenameState) => (
+    <form key={preset.id} className={styles.renameForm} onSubmit={submitRename}>
+      <input
+        className={styles.renameInput}
+        type="text"
+        value={state.value}
+        aria-label={t('presets.renameLabel')}
+        aria-invalid={state.error !== null}
+        autoFocus
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => setRenaming({ ...state, value: event.target.value, error: null })}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            setRenaming(null)
+          }
+        }}
+      />
       <Button
         small
         iconOnly
-        variant={ButtonVariant.Ghost}
-        title={t('presets.updateFromSelection')}
-        aria-label={t('presets.updateFromSelection')}
-        onClick={() => updatePreset(preset.id, selectedCountries)}
+        type="submit"
+        variant={ButtonVariant.Primary}
+        title={t('presets.renameSave')}
+        aria-label={t('presets.renameSave')}
       >
-        <span aria-hidden="true">⭮</span>
+        <span aria-hidden="true">✓</span>
       </Button>
       <Button
         small
         iconOnly
         variant={ButtonVariant.Ghost}
-        title={t('presets.export')}
-        aria-label={t('presets.export')}
-        onClick={() => openExport(preset.name, preset.countries)}
-      >
-        <span aria-hidden="true">⇪</span>
-      </Button>
-      <Button
-        small
-        iconOnly
-        variant={ButtonVariant.Ghost}
-        title={t('presets.delete')}
-        aria-label={t('presets.delete')}
-        onClick={() => deletePreset(preset.id)}
+        title={t('presets.renameCancel')}
+        aria-label={t('presets.renameCancel')}
+        onClick={() => setRenaming(null)}
       >
         <span aria-hidden="true">✕</span>
       </Button>
-    </div>
+      {state.error ? (
+        <span className={styles.renameError} role="alert">
+          {t(state.error === 'taken' ? 'presets.renameTaken' : 'presets.renameEmpty')}
+        </span>
+      ) : null}
+    </form>
   )
+
+  const renderPreset = (preset: CountryPreset) => {
+    if (renaming?.id === preset.id) {
+      return renderRenameForm(preset, renaming)
+    }
+
+    return (
+      <div
+        key={preset.id}
+        className={preset.review ? `${styles.preset} ${styles.reviewPreset}` : styles.preset}
+      >
+        <button
+          type="button"
+          className={styles.applyButton}
+          onClick={() => onApply(preset.countries)}
+          title={t('presets.apply')}
+        >
+          <span>{preset.name}</span>
+          <span className={styles.presetCount}>{preset.countries.length}</span>
+        </button>
+        <Button
+          small
+          iconOnly
+          variant={ButtonVariant.Ghost}
+          title={t('presets.rename')}
+          aria-label={t('presets.rename')}
+          onClick={() => setRenaming({ id: preset.id, value: preset.name, error: null })}
+        >
+          <span aria-hidden="true">✎</span>
+        </Button>
+        <Button
+          small
+          iconOnly
+          variant={ButtonVariant.Ghost}
+          title={t('presets.updateFromSelection')}
+          aria-label={t('presets.updateFromSelection')}
+          onClick={() => updatePreset(preset.id, selectedCountries)}
+        >
+          <span aria-hidden="true">⭮</span>
+        </Button>
+        <Button
+          small
+          iconOnly
+          variant={ButtonVariant.Ghost}
+          title={t('presets.export')}
+          aria-label={t('presets.export')}
+          onClick={() => openExport(preset.name, preset.countries)}
+        >
+          <span aria-hidden="true">⇪</span>
+        </Button>
+        <Button
+          small
+          iconOnly
+          variant={ButtonVariant.Ghost}
+          title={t('presets.delete')}
+          aria-label={t('presets.delete')}
+          onClick={() => deletePreset(preset.id)}
+        >
+          <span aria-hidden="true">✕</span>
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <div className={styles.manager}>

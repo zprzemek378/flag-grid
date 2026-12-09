@@ -123,4 +123,84 @@ describe('usePresets', () => {
 
     expect(result.current.presets[0]).toMatchObject({ id: 'x', countries: ['PL'] })
   })
+
+  describe('renamePreset', () => {
+    function setup() {
+      const { result } = renderHook(() => usePresets())
+
+      act(() => {
+        result.current.savePreset('Nordic', ['SE', 'NO'])
+        result.current.savePreset('Central', ['PL', 'DE'])
+      })
+
+      return result
+    }
+
+    it('renames a preset, trimmed, and persists it', () => {
+      const result = setup()
+      const id = result.current.presets[0].id
+      let outcome = ''
+
+      act(() => {
+        outcome = result.current.renamePreset(id, '  Skandynawia  ')
+      })
+
+      expect(outcome).toBe('ok')
+      expect(result.current.presets[0]).toMatchObject({ id, name: 'Skandynawia', countries: ['SE', 'NO'] })
+      expect(stored()[0].name).toBe('Skandynawia')
+    })
+
+    it('refuses an empty name', () => {
+      const result = setup()
+
+      let outcome = ''
+
+      act(() => {
+        outcome = result.current.renamePreset(result.current.presets[0].id, '   ')
+      })
+
+      expect(outcome).toBe('empty')
+      expect(result.current.presets[0].name).toBe('Nordic')
+    })
+
+    it('refuses a name another preset has, ignoring case', () => {
+      const result = setup()
+
+      let outcome = ''
+
+      act(() => {
+        outcome = result.current.renamePreset(result.current.presets[0].id, 'CENTRAL')
+      })
+
+      expect(outcome).toBe('taken')
+      expect(stored().map((preset) => preset.name)).toEqual(['Nordic', 'Central'])
+    })
+
+    it('allows changing only the case of its own name', () => {
+      const result = setup()
+
+      let outcome = ''
+
+      act(() => {
+        outcome = result.current.renamePreset(result.current.presets[0].id, 'NORDIC')
+      })
+
+      expect(outcome).toBe('ok')
+      expect(result.current.presets[0].name).toBe('NORDIC')
+    })
+
+    it('keeps an automatic preset automatic', () => {
+      const { result } = renderHook(() => usePresets())
+
+      act(() => {
+        result.current.addPreset('Do powtórki', ['PL'], { source: 'Bałkany' })
+      })
+      act(() => {
+        result.current.renamePreset(result.current.presets[0].id, 'Moje słabe kraje')
+      })
+
+      expect(stored()[0]).toMatchObject({ name: 'Moje słabe kraje', review: { source: 'Bałkany' } })
+    })
+  })
 })
+

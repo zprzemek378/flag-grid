@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
-import { ButtonGroup } from '@/components/ui/ButtonGroup'
 import { ButtonVariant } from '@/components/ui/buttonVariant'
+import type { PadSlot } from '@/constants/answerPad'
 import { COLONIAL_POWER_NAMES } from '@/constants/colonialPowers'
 import type { CountryInfo } from '@/constants/countries'
 import { SPOKEN_LANGUAGE_NAMES } from '@/constants/languages'
@@ -15,8 +15,10 @@ import {
   type Choice,
 } from '@/helpers/choiceQuestions'
 import type { Question } from '@/helpers/testSession'
+import { useEnterToContinue } from '@/hooks/useDocumentKeys'
 import { useLanguage } from '@/i18n/useLanguage'
 
+import { AnswerPad, type PadItem } from './AnswerPad'
 import styles from './QuestionView.module.scss'
 
 /** How many countries a "your answer fits" hint names before "+N". */
@@ -28,8 +30,9 @@ type ChoiceAnswerProps = {
 }
 
 /**
- * The answer half of a button question: pick an option with a click or the
- * arrow keys and Enter, see right and wrong in colour, move on.
+ * The answer half of a button question: each option sits on the answer pad
+ * and its key (or a click) answers at once. Right and wrong show in colour;
+ * Enter then moves on.
  */
 export function ChoiceAnswer({ question, onAnswer }: ChoiceAnswerProps) {
   const { t, localize } = useLanguage()
@@ -39,37 +42,36 @@ export function ChoiceAnswer({ question, onAnswer }: ChoiceAnswerProps) {
 
   const verdict = picked ? picked.id === correctId : null
 
-  const optionClass = (option: Choice) => {
-    if (!picked) {
-      return styles.choice
-    }
+  useEnterToContinue(() => onAnswer(verdict === true), verdict !== null)
 
-    if (option.id === correctId) {
-      return `${styles.choice} ${styles.choiceCorrect}`
-    }
+  const items: PadItem[] = options.map((option) => ({
+    slot: option.slot,
+    label: localize(option.label),
+    picked: picked?.id === option.id,
+    mark: !picked
+      ? undefined
+      : option.id === correctId
+        ? 'correct'
+        : option.id === picked.id
+          ? 'wrong'
+          : undefined,
+  }))
 
-    return option.id === picked.id ? `${styles.choice} ${styles.choiceWrong}` : styles.choice
+  const pick = (slot: PadSlot) => {
+    setPicked(options.find((option) => option.slot === slot) ?? null)
   }
 
   return (
     <>
-      <ButtonGroup ariaLabel={t('tests.choiceLabel')} className={styles.choices}>
-        {options.map((option, index) => (
-          <Button
-            key={option.id}
-            className={optionClass(option)}
-            autoFocus={index === 0}
-            disabled={picked !== null}
-            aria-pressed={picked?.id === option.id}
-            onClick={() => setPicked(option)}
-          >
-            {localize(option.label)}
-          </Button>
-        ))}
-      </ButtonGroup>
+      <AnswerPad
+        items={items}
+        onPick={pick}
+        disabled={picked !== null}
+        ariaLabel={t('tests.choiceLabel')}
+      />
 
       {verdict === null ? (
-        <p className={styles.hint}>{t('tests.keyboardHint')}</p>
+        <p className={styles.hint}>{t('tests.padHint')}</p>
       ) : (
         <>
           <div className={styles.result}>

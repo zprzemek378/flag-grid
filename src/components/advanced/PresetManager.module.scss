@@ -137,3 +137,37 @@
     font-weight: 400;
   }
 }
+
+// Inline rename: the preset row turns into a field with save and cancel.
+.renameForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-1;
+  padding: 2px;
+  border: 1px solid $c-border-accent;
+  border-radius: $radius-sm;
+  background-color: $c-bg;
+}
+
+.renameInput {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0 $space-2;
+  border: 1px solid $c-border;
+  border-radius: $radius-sm;
+  background-color: $c-bg;
+  color: $c-text;
+  font-size: $text-sm;
+
+  &[aria-invalid='true'] {
+    border-color: #d64545;
+  }
+}
+
+.renameError {
+  flex-basis: 100%;
+  font-size: $text-xs;
+  color: #d64545;
+}

@@ -135,35 +135,3 @@
   border-radius: $radius-sm;
   background-color: $c-surface-alt;
 }
-
-// Button answers: a grid that keeps long labels readable and wraps to one
-// column on narrow screens. Nested, so it outranks the button's own colours.
-.choices {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  width: 100%;
-  max-width: 34rem;
-
-  .choice {
-    min-height: $touch-target;
-    white-space: normal;
-
-    // Keep the colours readable once the buttons are disabled after answering.
-    &:disabled {
-      opacity: 1;
-      cursor: default;
-    }
-  }
-
-  .choiceCorrect {
-    border-color: #2f855a;
-    background-color: rgba(47, 133, 90, 0.15);
-    color: inherit;
-  }
-
-  .choiceWrong {
-    border-color: #d64545;
-    background-color: rgba(214, 69, 69, 0.15);
-    color: inherit;
-  }
-}

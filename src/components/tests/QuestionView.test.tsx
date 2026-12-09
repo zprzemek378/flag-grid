@@ -181,32 +181,49 @@ describe('QuestionView', () => {
   })
 
   describe('flag from country', () => {
-    it('reveals the flag and lets the person judge themselves', async () => {
+    it('reveals with Enter, then records "I knew it" with Enter', async () => {
       const { onAnswer } = renderQuestion(QuestionType.FlagFromCountry)
 
       expect(screen.queryByRole('img')).toBeNull()
       expect(screen.queryByPlaceholderText(tr('tests.answerPlaceholder'))).toBeNull()
 
-      await userEvent.click(screen.getByRole('button', { name: tr('tests.reveal') }))
+      await userEvent.keyboard('{Enter}')
 
       expect(screen.getByRole('img', { name: 'Polska' })).toBeInTheDocument()
-      expect(screen.getByRole('group', { name: tr('tests.selfAssessLabel') })).toBeInTheDocument()
+      expect(onAnswer).not.toHaveBeenCalled()
 
-      await userEvent.click(screen.getByRole('button', { name: tr('tests.didNotKnow') }))
+      const pad = screen.getByRole('group', { name: tr('tests.selfAssessLabel') })
+
+      expect(pad.querySelector('[data-slot="center"]')).toHaveTextContent(tr('tests.knew'))
+      expect(pad.querySelector('[data-slot="down"]')).toHaveTextContent(tr('tests.didNotKnow'))
+
+      // Arrows without a slot do nothing.
+      await userEvent.keyboard('{ArrowLeft}{ArrowRight}{ArrowUp}')
+      expect(onAnswer).not.toHaveBeenCalled()
+
+      await userEvent.keyboard('{Enter}')
+
+      expect(onAnswer).toHaveBeenCalledOnce()
+      expect(onAnswer).toHaveBeenCalledWith(true)
+    })
+
+    it.each(['{ArrowDown}', 's'])('records "I did not know" with %s', async (key) => {
+      const { onAnswer } = renderQuestion(QuestionType.FlagFromCountry)
+
+      await userEvent.click(screen.getByRole('button', { name: tr('tests.reveal') }))
+      await userEvent.keyboard(key)
 
       expect(onAnswer).toHaveBeenCalledWith(false)
     })
 
-    it('records "I knew it" as correct, with the arrow keys and Enter', async () => {
+    it('answers once per press', async () => {
       const { onAnswer } = renderQuestion(QuestionType.FlagFromCountry)
 
-      await userEvent.click(screen.getByRole('button', { name: tr('tests.reveal') }))
+      await userEvent.keyboard('{Enter}')
+      await userEvent.click(screen.getByRole('button', { name: tr('tests.didNotKnow') }))
 
-      expect(screen.getByRole('button', { name: tr('tests.knew') })).toHaveFocus()
-
-      await userEvent.keyboard('{ArrowRight}{ArrowLeft}{Enter}')
-
-      expect(onAnswer).toHaveBeenCalledWith(true)
+      expect(onAnswer).toHaveBeenCalledTimes(1)
+      expect(onAnswer).toHaveBeenCalledWith(false)
     })
   })
 
@@ -238,121 +255,167 @@ describe('QuestionView', () => {
   })
 
   describe('find the country on the map', () => {
-    it('shows the name and asks for a pick before checking', async () => {
+    function tapShape(code: string, pointerId = 1) {
+      const shape = document.querySelector(`path[data-code="${code}"]`)!
+
+      fireEvent.pointerDown(shape, { pointerId, button: 0, clientX: 5, clientY: 5 })
+      fireEvent.pointerUp(shape, { pointerId, clientX: 5, clientY: 5 })
+    }
+
+    it('shows the name and no check button', () => {
       renderQuestion(QuestionType.MapFromCountry)
 
       expect(screen.getByText('Polska')).toBeInTheDocument()
       expect(screen.queryByPlaceholderText(tr('tests.answerPlaceholder'))).toBeNull()
-
-      await userEvent.click(screen.getByRole('button', { name: tr('tests.check') }))
-
-      expect(screen.getByText(tr('tests.mapPick.pickFirst'))).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: tr('tests.check') })).toBeNull()
+      expect(screen.getByText(tr('tests.mapPick.hint'))).toBeInTheDocument()
     })
 
-    it('marks the pick, and a correct pick turns green', async () => {
+    it('answers as soon as a country is tapped, then Enter moves on', async () => {
       const { onAnswer } = renderQuestion(QuestionType.MapFromCountry)
-      const target = document.querySelector('path[data-code="PL"]')!
 
-      fireEvent.pointerDown(target, { pointerId: 1, button: 0, clientX: 5, clientY: 5 })
-      fireEvent.pointerUp(target, { pointerId: 1, clientX: 5, clientY: 5 })
-
-      expect(target).toHaveAttribute('data-mark', 'selected')
-
-      await userEvent.click(screen.getByRole('button', { name: tr('tests.check') }))
+      tapShape('PL')
 
       expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
       expect(document.querySelector('path[data-code="PL"]')).toHaveAttribute('data-mark', 'correct')
+      expect(onAnswer).not.toHaveBeenCalled()
 
-      await userEvent.click(screen.getByRole('button', { name: tr('tests.next') }))
+      await userEvent.keyboard('{Enter}')
 
+      expect(onAnswer).toHaveBeenCalledOnce()
       expect(onAnswer).toHaveBeenCalledWith(true)
     })
 
-    it('names a wrong pick only after checking', async () => {
+    it('names a wrong pick, and the map is read-only after', async () => {
       const { onAnswer } = renderQuestion(QuestionType.MapFromCountry)
-      const germanyShape = document.querySelector('path[data-code="DE"]')!
 
-      fireEvent.pointerDown(germanyShape, { pointerId: 1, button: 0, clientX: 5, clientY: 5 })
-      fireEvent.pointerUp(germanyShape, { pointerId: 1, clientX: 5, clientY: 5 })
-
-      // Picking must not give the name away.
-      expect(screen.queryByText(/Niemcy/)).toBeNull()
-
-      await userEvent.keyboard('{Enter}')
+      tapShape('DE')
 
       expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
       expect(screen.getByText(tr('tests.mapPick.yourPick', { country: 'Niemcy' }))).toBeInTheDocument()
       expect(document.querySelector('path[data-code="DE"]')).toHaveAttribute('data-mark', 'wrong')
       expect(document.querySelector('path[data-code="PL"]')).toHaveAttribute('data-mark', 'correct')
 
-      // The map is read-only now.
-      fireEvent.pointerDown(document.querySelector('path[data-code="PL"]')!, {
-        pointerId: 2,
-        button: 0,
-      })
-      fireEvent.pointerUp(document.querySelector('path[data-code="PL"]')!, { pointerId: 2 })
+      tapShape('PL', 2)
       expect(document.querySelector('path[data-code="DE"]')).toHaveAttribute('data-mark', 'wrong')
+      expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
 
       await userEvent.click(screen.getByRole('button', { name: tr('tests.next') }))
 
       expect(onAnswer).toHaveBeenCalledWith(false)
     })
 
-    it('does not confirm with Enter before anything is picked', async () => {
-      renderQuestion(QuestionType.MapFromCountry)
+    it('ignores Enter before anything is tapped', async () => {
+      const { onAnswer } = renderQuestion(QuestionType.MapFromCountry)
 
       await userEvent.keyboard('{Enter}')
 
       expect(screen.queryByText(tr('tests.resultIncorrect'))).toBeNull()
-      expect(screen.getByRole('button', { name: tr('tests.check') })).toBeInTheDocument()
+      expect(onAnswer).not.toHaveBeenCalled()
+    })
+
+    it('does not answer when the map is only dragged', () => {
+      renderQuestion(QuestionType.MapFromCountry)
+
+      const shape = document.querySelector('path[data-code="DE"]')!
+
+      fireEvent.pointerDown(shape, { pointerId: 1, button: 0, clientX: 100, clientY: 100 })
+      fireEvent.pointerMove(shape, { pointerId: 1, clientX: 160, clientY: 140 })
+      fireEvent.pointerUp(shape, { pointerId: 1, clientX: 160, clientY: 140 })
+
+      expect(screen.queryByText(tr('tests.resultIncorrect'))).toBeNull()
     })
   })
 
   describe('choice questions', () => {
-    function choices() {
-      return within(screen.getByRole('group', { name: tr('tests.choiceLabel') })).getAllByRole(
-        'button',
+    function pad() {
+      return screen.getByRole('group', { name: tr('tests.choiceLabel') })
+    }
+
+    /** slot → answer text, read off the pad. */
+    function slots(): Record<string, string> {
+      return Object.fromEntries(
+        [...pad().querySelectorAll('button')].map((button) => [
+          button.dataset.slot,
+          button.lastElementChild?.textContent ?? '',
+        ]),
       )
     }
 
-    it('asks for the driving side with left and right, focusing the first', () => {
+    function slotButton(slot: string) {
+      return pad().querySelector(`button[data-slot="${slot}"]`) as HTMLButtonElement
+    }
+
+    it('puts left- and right-hand traffic on ← and →, with key badges', () => {
       renderQuestion(QuestionType.DrivingSideFromCountry, getCountry(Country.UnitedKingdom))
 
       expect(screen.getByText(prompt(QuestionType.DrivingSideFromCountry))).toBeInTheDocument()
       expect(screen.getByText('Wielka Brytania')).toBeInTheDocument()
-      expect(choices().map((button) => button.textContent)).toEqual(['lewostronny', 'prawostronny'])
-      expect(choices()[0]).toHaveFocus()
-      expect(screen.getByText(tr('tests.keyboardHint'))).toBeInTheDocument()
+      expect(slots()).toEqual({ left: 'lewostronny', right: 'prawostronny' })
+      expect(slotButton('left')).toHaveTextContent('← A')
+      expect(slotButton('right')).toHaveAttribute('aria-keyshortcuts', 'ArrowRight D')
+      expect(screen.getByText(tr('tests.padHint'))).toBeInTheDocument()
     })
 
-    it('answers with the arrow keys and Enter, then moves on with Enter', async () => {
+    it('answers at once with an arrow, then moves on with Enter', async () => {
       const { onAnswer } = renderQuestion(QuestionType.DrivingSideFromCountry)
 
-      await userEvent.keyboard('{ArrowRight}{Enter}')
+      await userEvent.keyboard('{ArrowRight}')
 
       expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
-      expect(choices().every((button) => (button as HTMLButtonElement).disabled)).toBe(true)
-      expect(screen.getByRole('button', { name: tr('tests.next') })).toHaveFocus()
+      expect([...pad().querySelectorAll('button')].every((button) => button.disabled)).toBe(true)
+      expect(onAnswer).not.toHaveBeenCalled()
+
+      // More presses change nothing.
+      await userEvent.keyboard('{ArrowLeft}')
+      expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
 
       await userEvent.keyboard('{Enter}')
 
+      expect(onAnswer).toHaveBeenCalledOnce()
       expect(onAnswer).toHaveBeenCalledWith(true)
     })
 
-    it('marks a wrong pick and the right answer', async () => {
+    it.each([
+      ['a', 'wrong'],
+      ['A', 'wrong'],
+      ['d', 'correct'],
+    ])('takes W A S D as arrows (%s)', async (key, mark) => {
+      renderQuestion(QuestionType.DrivingSideFromCountry)
+
+      await userEvent.keyboard(key)
+
+      const picked = key.toLowerCase() === 'a' ? 'left' : 'right'
+
+      expect(slotButton(picked)).toHaveAttribute('data-mark', mark)
+    })
+
+    it('ignores keys without a slot', async () => {
+      renderQuestion(QuestionType.DrivingSideFromCountry)
+
+      await userEvent.keyboard('{ArrowUp}{ArrowDown}ws{Enter}x')
+
+      expect(screen.queryByText(tr('tests.resultCorrect'))).toBeNull()
+      expect(screen.queryByText(tr('tests.resultIncorrect'))).toBeNull()
+    })
+
+    it('ignores keys pressed with Ctrl, Alt or Meta', async () => {
+      renderQuestion(QuestionType.DrivingSideFromCountry)
+
+      await userEvent.keyboard('{Control>}{ArrowLeft}{/Control}{Alt>}a{/Alt}')
+
+      expect(screen.queryByText(tr('tests.resultIncorrect'))).toBeNull()
+    })
+
+    it('marks a clicked wrong answer and the right one', async () => {
       const { onAnswer } = renderQuestion(QuestionType.DrivingSideFromCountry)
 
       await userEvent.click(screen.getByRole('button', { name: 'lewostronny' }))
 
       expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'lewostronny' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      )
-      expect(screen.getByRole('button', { name: 'lewostronny' }).className).toMatch(/choiceWrong/)
-      expect(screen.getByRole('button', { name: 'prawostronny' }).className).toMatch(
-        /choiceCorrect/,
-      )
+      expect(slotButton('left')).toHaveAttribute('aria-pressed', 'true')
+      expect(slotButton('left')).toHaveAttribute('data-mark', 'wrong')
+      expect(slotButton('right')).toHaveAttribute('data-mark', 'correct')
       // Nothing else fits a driving side.
       expect(screen.queryByText(tr('tests.answerFits'))).toBeNull()
 
@@ -361,17 +424,19 @@ describe('QuestionView', () => {
       expect(onAnswer).toHaveBeenCalledWith(false)
     })
 
-    it('asks for an official language among four and lists them all after', async () => {
+    it('fills all five slots with languages, one official', async () => {
       renderQuestion(QuestionType.LanguageFromCountry, getCountry(Country.Switzerland))
 
-      const options = choices()
-
-      expect(options).toHaveLength(4)
-
+      const bySlot = slots()
       const official = ['niemiecki', 'francuski', 'włoski', 'retoromański']
-      const right = options.find((button) => official.includes(button.textContent ?? ''))!
 
-      await userEvent.click(right)
+      expect(Object.keys(bySlot).sort()).toEqual(['center', 'down', 'left', 'right', 'up'])
+      expect(Object.values(bySlot).filter((label) => official.includes(label))).toHaveLength(1)
+
+      const rightSlot = Object.keys(bySlot).find((slot) => official.includes(bySlot[slot]))!
+      const key = { up: '{ArrowUp}', left: '{ArrowLeft}', center: '{Enter}', right: '{ArrowRight}', down: '{ArrowDown}' }[rightSlot]!
+
+      await userEvent.keyboard(key)
 
       expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
       expect(screen.getByText(tr('tests.choice.officialLanguages'))).toBeInTheDocument()
@@ -381,10 +446,9 @@ describe('QuestionView', () => {
     it('says where a wrongly picked language is official', async () => {
       renderQuestion(QuestionType.LanguageFromCountry, poland)
 
-      const wrong = choices().find((button) => button.textContent !== 'polski')!
-      const label = wrong.textContent!
+      const [slot, label] = Object.entries(slots()).find(([, text]) => text !== 'polski')!
 
-      await userEvent.click(wrong)
+      await userEvent.click(slotButton(slot))
 
       expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
       expect(screen.getByText(tr('tests.choice.officialLanguages')).nextElementSibling).toHaveTextContent(
@@ -399,29 +463,41 @@ describe('QuestionView', () => {
       expect(within(fits).getByText(label)).toBeInTheDocument()
     })
 
-    it('asks whose colony a country was, with "never" last', async () => {
+    it('puts "never a colony" on Enter and four powers on the arrows', async () => {
       renderQuestion(QuestionType.ColonialPowerFromCountry, getCountry(Country.Philippines))
 
-      const options = choices()
+      const bySlot = slots()
 
-      expect(options).toHaveLength(4)
-      expect(options.at(-1)).toHaveTextContent(tr('tests.choice.neverColonised'))
+      expect(bySlot.center).toBe(tr('tests.choice.neverColonised'))
+      expect(Object.keys(bySlot)).toHaveLength(5)
 
-      const right = options.find((button) =>
-        ['Hiszpania', 'Stany Zjednoczone'].includes(button.textContent ?? ''),
+      const rightSlot = Object.keys(bySlot).find((slot) =>
+        ['Hiszpania', 'Stany Zjednoczone'].includes(bySlot[slot]),
       )!
 
-      await userEvent.click(right)
+      await userEvent.click(slotButton(rightSlot))
 
       expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
       expect(screen.getByText(tr('tests.choice.allPowers'))).toBeInTheDocument()
       expect(screen.getByText('Hiszpania → Stany Zjednoczone')).toBeInTheDocument()
     })
 
-    it('names other colonies of a wrongly picked power, but nothing for "never"', async () => {
+    it('answers "never a colony" with Enter', async () => {
+      const { onAnswer } = renderQuestion(QuestionType.ColonialPowerFromCountry, getCountry(Country.Thailand))
+
+      await userEvent.keyboard('{Enter}')
+
+      expect(screen.getByText(tr('tests.resultCorrect'))).toBeInTheDocument()
+
+      await userEvent.keyboard('{Enter}')
+
+      expect(onAnswer).toHaveBeenCalledWith(true)
+    })
+
+    it('shows no hint for a wrong "never"', async () => {
       renderQuestion(QuestionType.ColonialPowerFromCountry, getCountry(Country.Angola))
 
-      await userEvent.click(screen.getByRole('button', { name: tr('tests.choice.neverColonised') }))
+      await userEvent.keyboard('{Enter}')
 
       expect(screen.getByText(tr('tests.resultIncorrect'))).toBeInTheDocument()
       expect(screen.queryByText(tr('tests.answerFits'))).toBeNull()
@@ -430,19 +506,16 @@ describe('QuestionView', () => {
     it('names other colonies of a wrongly picked power', async () => {
       renderQuestion(QuestionType.ColonialPowerFromCountry, getCountry(Country.Angola))
 
-      const wrong = choices().find(
-        (button) =>
-          button.textContent !== 'Portugalia' &&
-          button.textContent !== tr('tests.choice.neverColonised'),
+      const [slot, label] = Object.entries(slots()).find(
+        ([, text]) => text !== 'Portugalia' && text !== tr('tests.choice.neverColonised'),
       )!
 
-      await userEvent.click(wrong)
+      await userEvent.click(slotButton(slot))
 
       const fits = screen.getByText(tr('tests.answerFits')).nextElementSibling as HTMLElement
 
-      expect(fits).toHaveTextContent(wrong.textContent!)
+      expect(fits).toHaveTextContent(label)
       expect(fits.textContent).not.toMatch(/Angola/)
     })
   })
 })
-
