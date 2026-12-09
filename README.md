@@ -118,7 +118,8 @@ A subregion with no countries (Siberia, Amazonia, Antarctica) renders as a disab
 rather than disappearing, so the taxonomy stays visible.
 
 A **preset** is a named selection kept in localStorage (`src/constants/presets.ts`,
-`src/storage/presets.ts`). Presets export to JSON carrying only country codes plus
+`src/storage/presets.ts`). Presets can be applied, updated from the current selection,
+renamed inline (an empty name or one already taken is refused) and deleted. Presets export to JSON carrying only country codes plus
 metadata:
 
 ```json
@@ -170,14 +171,22 @@ the country on the map (a name, the country picked on the map), driving side, of
 language and colonial past. Each type declares its `answerMode`: typed, self-assessed,
 map pick or choice.
 
-Choice questions are answered with buttons, by click or with the arrow keys and Enter
-(`src/helpers/choiceQuestions.ts` builds the options):
+Questions that are not typed are answered on the **answer pad**
+(`src/components/tests/AnswerPad.tsx`): up to five answers laid out in a cross, like
+the keys that pick them — ↑, ←, Enter, →, ↓, with W A S D mirroring the arrows. A key
+press or a click answers at once; there is no confirm step. Once answered, Enter moves
+on. Keys typed into a field are left alone. The pad holds:
 
-- driving side — always left and right
-- official language — one official language and three that are not spoken in the country
-  at all, taken from the same subregion first, then the continent
-- colonial past — one power that ruled the country (or none), two that did not, and
-  "never a colony", which is always last
+- driving side — left-hand traffic on ←, right-hand on →
+- official language — five languages, one official, the others not spoken in the
+  country at all, taken from the same subregion first, then the continent
+  (`src/helpers/choiceQuestions.ts`)
+- colonial past — "never a colony" always on Enter, four powers on the arrows: one that
+  ruled the country (or none), the rest that did not
+- flag from country — Enter reveals the flag, then Enter "I knew it", ↓ "I did not know"
+
+On the map, tapping a country is the answer as well; dragging and pinching only move
+the map.
 
 A run asks one question per country per selected type, in random order
 (`src/helpers/testSession.ts`). Typed answers are accepted in any of the three languages

@@ -3,8 +3,8 @@ import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { MultilingualName } from '@/components/advanced/MultilingualName'
 import { WorldMap } from '@/components/advanced/WorldMap'
 import { Button } from '@/components/ui/Button'
-import { ButtonGroup } from '@/components/ui/ButtonGroup'
 import { ButtonVariant } from '@/components/ui/buttonVariant'
+import { PadSlot } from '@/constants/answerPad'
 import { FlagSize } from '@/constants/flags'
 import { AnswerMode, QuestionType, getQuestionTypeDefinition } from '@/constants/tests'
 import type { CountryInfo } from '@/constants/countries'
@@ -21,6 +21,7 @@ import { useMapFitHeight } from '@/hooks/useMapFitHeight'
 import type { Question } from '@/helpers/testSession'
 import { useLanguage } from '@/i18n/useLanguage'
 
+import { AnswerPad } from './AnswerPad'
 import { ChoiceAnswer } from './ChoiceAnswer'
 import { MapPickAnswer } from './MapPickAnswer'
 import styles from './QuestionView.module.scss'
@@ -209,33 +210,26 @@ export function QuestionView({ question, runCountryCodes, onAnswer }: QuestionVi
             </div>
           ) : null}
 
+          {/* Enter reveals; then Enter "I knew it", ↓ "I did not know". */}
           {revealed ? (
-            <>
-              <ButtonGroup ariaLabel={t('tests.selfAssessLabel')}>
-                <Button
-                  variant={ButtonVariant.Primary}
-                  autoFocus
-                  onClick={() => onAnswer(true)}
-                >
-                  {t('tests.knew')}
-                </Button>
-                <Button variant={ButtonVariant.Secondary} onClick={() => onAnswer(false)}>
-                  {t('tests.didNotKnow')}
-                </Button>
-              </ButtonGroup>
-              <p className={styles.hint}>{t('tests.keyboardHint')}</p>
-            </>
+            <AnswerPad
+              key="judge"
+              ariaLabel={t('tests.selfAssessLabel')}
+              items={[
+                { slot: PadSlot.Center, label: t('tests.knew') },
+                { slot: PadSlot.Down, label: t('tests.didNotKnow') },
+              ]}
+              onPick={(slot) => onAnswer(slot === PadSlot.Center)}
+            />
           ) : (
-            <div className={styles.actions}>
-              <Button
-                variant={ButtonVariant.Primary}
-                autoFocus
-                onClick={() => setRevealed(true)}
-              >
-                {t('tests.reveal')}
-              </Button>
-            </div>
+            <AnswerPad
+              key="reveal"
+              ariaLabel={t('tests.reveal')}
+              items={[{ slot: PadSlot.Center, label: t('tests.reveal') }]}
+              onPick={() => setRevealed(true)}
+            />
           )}
+          <p className={styles.hint}>{t('tests.padHint')}</p>
         </>
       ) : (
         <>

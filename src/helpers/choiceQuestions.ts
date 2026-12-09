@@ -1,13 +1,14 @@
 // Options for the questions answered with buttons. Pure, with an injectable
 // random source, so the option sets can be checked without a UI.
 
+import { ARROW_SLOTS, PAD_SLOTS, PadSlot } from '@/constants/answerPad'
 import {
   COLONIAL_POWERS,
   COLONIAL_POWER_NAMES,
   type ColonialPower,
 } from '@/constants/colonialPowers'
 import { COUNTRY_LIST, type CountryInfo } from '@/constants/countries'
-import { DRIVING_SIDES, DRIVING_SIDE_NAMES } from '@/constants/drivingSide'
+import { DRIVING_SIDE_NAMES, DrivingSide } from '@/constants/drivingSide'
 import { SPOKEN_LANGUAGE_NAMES, type SpokenLanguage } from '@/constants/languages'
 import { REGION_TREE } from '@/constants/regions'
 import { QuestionType } from '@/constants/tests'
@@ -17,6 +18,8 @@ export type Choice = {
   /** A DrivingSide, SpokenLanguage, ColonialPower or NEVER_COLONISED. */
   id: string
   label: LocalizedText
+  /** Where it sits on the answer pad, i.e. which key picks it. */
+  slot: PadSlot
 }
 
 export type ChoiceSet = {
@@ -29,8 +32,8 @@ export const NEVER_COLONISED = 'never'
 
 const NEVER_COLONISED_LABEL: LocalizedText = { pl: 'nie był kolonią', en: 'never a colony' }
 
-/** Language questions offer this many options; colonial ones too. */
-export const CHOICE_COUNT = 4
+/** Language and colonial questions fill every slot of the answer pad. */
+export const CHOICE_COUNT = PAD_SLOTS.length
 
 type Random = () => number
 
@@ -92,17 +95,23 @@ function languageDistractors(country: CountryInfo, count: number, random: Random
   return picked
 }
 
-const languageChoice = (language: SpokenLanguage): Choice => ({
+const languageChoice = (language: SpokenLanguage, index: number): Choice => ({
   id: language,
   label: SPOKEN_LANGUAGE_NAMES[language],
+  slot: PAD_SLOTS[index],
 })
 
-const powerChoice = (power: ColonialPower): Choice => ({
+const powerChoice = (power: ColonialPower, index: number): Choice => ({
   id: power,
   label: COLONIAL_POWER_NAMES[power],
+  slot: ARROW_SLOTS[index],
 })
 
-const neverChoice: Choice = { id: NEVER_COLONISED, label: NEVER_COLONISED_LABEL }
+const neverChoice: Choice = {
+  id: NEVER_COLONISED,
+  label: NEVER_COLONISED_LABEL,
+  slot: PadSlot.Center,
+}
 
 export function isChoiceQuestion(type: QuestionType): boolean {
   return (
@@ -120,9 +129,12 @@ export function buildChoices(
 ): ChoiceSet {
   switch (type) {
     case QuestionType.DrivingSideFromCountry:
-      // Always both, always in the same order: left, right.
+      // Left on ←, right on →.
       return {
-        options: DRIVING_SIDES.map((side) => ({ id: side, label: DRIVING_SIDE_NAMES[side] })),
+        options: [
+          { id: DrivingSide.Left, label: DRIVING_SIDE_NAMES.left, slot: PadSlot.Left },
+          { id: DrivingSide.Right, label: DRIVING_SIDE_NAMES.right, slot: PadSlot.Right },
+        ],
         correctId: country.drivingSide,
       }
 
@@ -134,8 +146,8 @@ export function buildChoices(
     }
 
     case QuestionType.ColonialPowerFromCountry: {
-      // "Never a colony" is always offered, last; the powers above it are
-      // shuffled. A country ruled by several powers shows only one of them.
+      // "Never a colony" is always offered, on Enter; the powers go on the
+      // arrows. A country ruled by several powers shows only one of them.
       const ruled = country.colonialPowers
       const others = shuffled(
         COLONIAL_POWERS.filter((power) => !ruled.includes(power)),
@@ -144,13 +156,13 @@ export function buildChoices(
 
       if (ruled.length === 0) {
         return {
-          options: [...others.slice(0, CHOICE_COUNT - 1).map(powerChoice), neverChoice],
+          options: [...others.slice(0, ARROW_SLOTS.length).map(powerChoice), neverChoice],
           correctId: NEVER_COLONISED,
         }
       }
 
       const correct = pickOne(ruled, random)
-      const powers = shuffled([correct, ...others.slice(0, CHOICE_COUNT - 2)], random)
+      const powers = shuffled([correct, ...others.slice(0, ARROW_SLOTS.length - 1)], random)
 
       return { options: [...powers.map(powerChoice), neverChoice], correctId: correct }
     }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { ARROW_SLOTS, PAD_SLOTS, PadSlot } from '@/constants/answerPad'
 import { COLONIAL_POWERS } from '@/constants/colonialPowers'
 import { COUNTRY_LIST, Country, getCountry } from '@/constants/countries'
 import { DrivingSide } from '@/constants/drivingSide'
@@ -154,3 +155,38 @@ describe('answer hints', () => {
     expect(codes.sort()).toEqual(['BI', 'CD', 'RW'])
   })
 })
+
+describe('answer pad slots', () => {
+  it('puts left-hand traffic on ← and right-hand on →', () => {
+    const { options } = buildChoices(QuestionType.DrivingSideFromCountry, getCountry(Country.Japan))
+
+    expect(options.map((option) => [option.id, option.slot])).toEqual([
+      [DrivingSide.Left, PadSlot.Left],
+      [DrivingSide.Right, PadSlot.Right],
+    ])
+  })
+
+  it.each(SEEDS)('gives each of the five languages its own slot (seed %i)', (seed) => {
+    const random = seeded(seed)
+
+    for (const country of COUNTRY_LIST) {
+      const { options } = buildChoices(QuestionType.LanguageFromCountry, country, random)
+
+      expect(options.map((option) => option.slot).sort(), country.code).toEqual([...PAD_SLOTS].sort())
+    }
+  })
+
+  it.each(SEEDS)('keeps "never a colony" on Enter and powers on the arrows (seed %i)', (seed) => {
+    const random = seeded(seed)
+
+    for (const country of COUNTRY_LIST) {
+      const { options } = buildChoices(QuestionType.ColonialPowerFromCountry, country, random)
+      const never = options.find((option) => option.id === NEVER_COLONISED)
+      const powers = options.filter((option) => option.id !== NEVER_COLONISED)
+
+      expect(never?.slot, country.code).toBe(PadSlot.Center)
+      expect(powers.map((option) => option.slot).sort(), country.code).toEqual([...ARROW_SLOTS].sort())
+    }
+  })
+})
+

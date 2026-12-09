@@ -206,4 +206,106 @@ describe('PresetManager', () => {
     expect(screen.getByText(tr(message))).toBeInTheDocument()
     expect(onApply).not.toHaveBeenCalled()
   })
+
+  describe('renaming', () => {
+    async function startRename(name: RegExp) {
+      const row = screen.getByRole('button', { name }).parentElement!
+
+      await userEvent.click(within(row).getByRole('button', { name: tr('presets.rename') }))
+
+      return screen.getByRole('textbox', { name: tr('presets.renameLabel') })
+    }
+
+    it('renames inline and saves with Enter', async () => {
+      seed([{ id: 'a', name: 'Bałkany', countries: ['RS', 'HR'] }])
+      renderManager()
+
+      const field = await startRename(/Bałkany/)
+
+      expect(field).toHaveValue('Bałkany')
+      expect(field).toHaveFocus()
+
+      await userEvent.clear(field)
+      await userEvent.type(field, 'Jugosławia{Enter}')
+
+      expect(screen.queryByRole('textbox', { name: tr('presets.renameLabel') })).toBeNull()
+      expect(screen.getByRole('button', { name: /Jugosławia/ })).toHaveTextContent('Jugosławia2')
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEYS.presets) ?? '[]')[0]).toMatchObject({
+        id: 'a',
+        name: 'Jugosławia',
+        countries: ['RS', 'HR'],
+      })
+    })
+
+    it('saves with the button too', async () => {
+      seed([{ id: 'a', name: 'Bałkany', countries: ['RS'] }])
+      renderManager()
+
+      const field = await startRename(/Bałkany/)
+
+      await userEvent.type(field, ' Zachodnie')
+      await userEvent.click(screen.getByRole('button', { name: tr('presets.renameSave') }))
+
+      expect(screen.getByRole('button', { name: /Bałkany Zachodnie/ })).toBeInTheDocument()
+    })
+
+    it('cancels with Escape or the cancel button, keeping the old name', async () => {
+      seed([{ id: 'a', name: 'Bałkany', countries: ['RS'] }])
+      renderManager()
+
+      let field = await startRename(/Bałkany/)
+
+      await userEvent.type(field, 'xyz{Escape}')
+
+      expect(screen.getByRole('button', { name: /^Bałkany/ })).toHaveTextContent('Bałkany1')
+
+      field = await startRename(/Bałkany/)
+      await userEvent.type(field, 'xyz')
+      await userEvent.click(screen.getByRole('button', { name: tr('presets.renameCancel') }))
+
+      expect(screen.getByRole('button', { name: /^Bałkany/ })).toHaveTextContent('Bałkany1')
+    })
+
+    it('explains a taken or empty name and keeps editing', async () => {
+      seed([
+        { id: 'a', name: 'Bałkany', countries: ['RS'] },
+        { id: 'b', name: 'Nordic', countries: ['NO'] },
+      ])
+      renderManager()
+
+      const field = await startRename(/Bałkany/)
+
+      await userEvent.clear(field)
+      await userEvent.type(field, 'nordic{Enter}')
+
+      expect(screen.getByRole('alert')).toHaveTextContent(tr('presets.renameTaken'))
+      expect(field).toHaveAttribute('aria-invalid', 'true')
+
+      await userEvent.clear(field)
+
+      // Typing clears the message.
+      expect(screen.queryByRole('alert')).toBeNull()
+
+      await userEvent.type(field, '{Enter}')
+
+      expect(screen.getByRole('alert')).toHaveTextContent(tr('presets.renameEmpty'))
+    })
+
+    it('renames an automatic preset without moving it out of its group', async () => {
+      seed([
+        { id: 'r', name: 'Do powtórki A', countries: ['PL'], createdAt: '2026-01-01', review: { source: 'x' } },
+      ])
+      renderManager()
+
+      const field = await startRename(/Do powtórki A/)
+
+      await userEvent.clear(field)
+      await userEvent.type(field, 'Słabe kraje{Enter}')
+
+      const group = screen.getByText(tr('presets.reviewGroup')).parentElement!
+
+      expect(within(group).getByRole('button', { name: /Słabe kraje/ })).toBeInTheDocument()
+    })
+  })
 })
+

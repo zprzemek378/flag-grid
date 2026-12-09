@@ -1,0 +1,80 @@
+// A cross of answer slots, placed where their keys are: up on top, left and
+// right beside Enter, down below. Empty positions stay empty.
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas:
+    '. up .'
+    'left center right'
+    '. down .';
+  gap: $space-2;
+  width: 100%;
+  max-width: 40rem;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1;
+  min-height: calc(#{$touch-target} * 1.5);
+  padding: $space-2;
+  border: 1px solid $c-border;
+  border-radius: $radius-md;
+  background-color: $c-surface-alt;
+  color: $c-text;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+
+  &:hover:not(:disabled) {
+    border-color: $c-border-accent;
+    background-color: $c-surface-accent;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &[data-slot='up'] {
+    grid-area: up;
+  }
+
+  &[data-slot='left'] {
+    grid-area: left;
+  }
+
+  &[data-slot='center'] {
+    grid-area: center;
+  }
+
+  &[data-slot='right'] {
+    grid-area: right;
+  }
+
+  &[data-slot='down'] {
+    grid-area: down;
+  }
+
+  &[data-mark='correct'] {
+    border-color: #2f855a;
+    background-color: rgba(47, 133, 90, 0.15);
+  }
+
+  &[data-mark='wrong'] {
+    border-color: #d64545;
+    background-color: rgba(214, 69, 69, 0.15);
+  }
+}
+
+.key {
+  font-size: $text-xs;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: $c-text-subtle;
+}
+
+.label {
+  font-weight: 600;
+}
